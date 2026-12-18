@@ -24,7 +24,6 @@
   .hide{display:none!important}
   #note{font-size:13px;color:#8fa0ff;min-height:18px}
 
-  /* Auth form */
   .auth-box{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}
   .auth-box input{
     width:100%;padding:14px 16px;border-radius:10px;border:2px solid rgba(255,255,255,.2);
@@ -54,7 +53,6 @@
 <div id="reload" class="btn hide">RELOAD</div>
 <div id="userBadge" class="user-badge hide"></div>
 
-<!-- AUTH SCREEN -->
 <div id="auth" class="screen">
   <h1>OFFICE WAR</h1>
   <p style="margin-bottom:8px">Crea un account o accedi per giocare</p>
@@ -75,7 +73,6 @@
   </div>
 </div>
 
-<!-- START SCREEN -->
 <div id="start" class="screen hide">
   <h1>OFFICE WAR</h1>
   <p>Gira il telefono in orizzontale e inquadra le persone attorno a te. Metti il mirino su qualcuno e premi FIRE per metterlo fuori gioco. Hai 60 secondi per eliminarne 3.</p>
@@ -85,7 +82,6 @@
   <button class="go secondary" id="logout" style="margin-top:8px;font-size:14px;padding:10px 20px">Esci</button>
 </div>
 
-<!-- END SCREEN -->
 <div id="end" class="screen hide">
   <h1 id="endTitle">VICTORY</h1>
   <p id="endStats"></p>
@@ -108,14 +104,13 @@ function resize(){
 }
 addEventListener("resize", resize); resize();
 
-/* ---------- SUPABASE AUTH (online) ---------- */
 const SUPABASE_URL = "https://iwvryguczimqlaeihxol.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_aq5gpCFP5xIQBffQiMuemw_rY56gBN4";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml3dnJ5Z3VjemltcWxhZWloeG9sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MTU5MTksImV4cCI6MjExMzE5MTkxOX0.w8duBP7J4NMd9P_ibev8I5c3dmowGbB0qoQ8ASgsi-I";
 
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let currentUser = null;
-let authMode = "register"; // "register" | "login"
+let authMode = "register";
 
 function setUserUI(user){
   currentUser = user;
@@ -176,25 +171,22 @@ $("authSubmit").addEventListener("click", async () => {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: {
-          data: { username }
-        }
+        options: { data: { username } }
       });
 
       if (error) throw error;
 
       if (data.user){
         setUserUI(data.user);
-        showAuthMsg("Account creato! Controlla la mail se richiesto.", false);
+        showAuthMsg("Account creato!", false);
         setTimeout(() => {
           $("auth").classList.add("hide");
           $("start").classList.remove("hide");
-        }, 800);
+        }, 700);
       } else {
         showAuthMsg("Controlla la tua email per confermare l'account", false);
       }
     } else {
-      // LOGIN
       if (!email || !email.includes("@")){
         showAuthMsg("Inserisci la tua email");
         $("authSubmit").disabled = false;
@@ -206,11 +198,7 @@ $("authSubmit").addEventListener("click", async () => {
         return;
       }
 
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
-
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
 
       setUserUI(data.user);
@@ -228,7 +216,7 @@ $("authSubmit").addEventListener("click", async () => {
     } else if (msg.includes("Invalid login")){
       msg = "Email o password non validi";
     } else if (msg.includes("Email not confirmed")){
-      msg = "Conferma prima la tua email (controlla la casella di posta)";
+      msg = "Conferma prima la tua email";
     }
     showAuthMsg(msg);
   }
@@ -248,7 +236,6 @@ $("logout").addEventListener("click", async () => {
   switchAuthMode("login");
 });
 
-// Check existing session on load
 (async () => {
   const { data: { session } } = await supabase.auth.getSession();
   if (session?.user){
@@ -258,16 +245,11 @@ $("logout").addEventListener("click", async () => {
   }
 })();
 
-// Listen for auth changes
 supabase.auth.onAuthStateChange((event, session) => {
-  if (session?.user){
-    setUserUI(session.user);
-  } else {
-    clearUserUI();
-  }
+  if (session?.user) setUserUI(session.user);
+  else clearUserUI();
 });
 
-/* ---------- audio / haptics ---------- */
 let ac = null;
 function beep(f,dur,type="square",vol=.12,slide=0){
   if(!ac) return; const o=ac.createOscillator(), g=ac.createGain();
@@ -287,7 +269,6 @@ const sfx = {
 };
 const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(_){} };
 
-/* ---------- person detection ---------- */
 let model = null, detecting = false, lastDetect = 0;
 let tracks = [];
 let nextId = 1;
@@ -325,7 +306,6 @@ function mergeTracks(boxes, t){
   tracks = tracks.filter(tr => t - tr.seen < (tr.downedUntil > t ? 2500 : 600));
 }
 
-/* ---------- game ---------- */
 const MAX_AMMO = 12, GOAL = 3, TIME = 60;
 let state = "menu", ammo, score, downed, shots, hits, reloadT, recoil, flash, timeLeft, lastT, floaters, particles, downedIds;
 let hitMarker = 0;
@@ -372,7 +352,6 @@ function fire(){
   if (ammo===0) setTimeout(startReload, 250);
 }
 
-/* ---------- render ---------- */
 function frame(ts){
   const dt = Math.min(.05, (ts-(lastT||ts))/1000); lastT = ts;
   ctx.clearRect(0,0,W,H);
@@ -447,7 +426,6 @@ function drawHud(){
   ctx.moveTo(W/2,H/2-26); ctx.lineTo(W/2,H/2-8); ctx.moveTo(W/2,H/2+8); ctx.lineTo(W/2,H/2+26); ctx.stroke();
 }
 
-/* ---------- boot ---------- */
 async function startCamera(){
   try {
     const s = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ideal:"environment"}, width:{ideal:1280}, height:{ideal:720} }, audio:false });
