@@ -23,7 +23,7 @@ button,.go,.btn,input,.auth-box,.auth-tabs,.avatar-btn,.inv-item{touch-action:ma
 .auth-box{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;touch-action:manipulation}
 .auth-box input{width:100%;padding:14px 16px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:16px;outline:none;box-sizing:border-box;touch-action:manipulation;-webkit-user-select:text;user-select:text}
 .auth-tabs{display:flex;gap:8px;margin-bottom:6px}
-.auth-tabs button{flex:1;padding:10px;border-radius:8px;border:0;font-weight:700;font-size:15px;cursor:pointer;background:rgba(255,255,255,.1);color:#c9d2ff;touch-action:manipulation}
+.auth-tabs button{flex:1;padding:12px;border-radius:8px;border:0;font-weight:700;font-size:15px;cursor:pointer;background:rgba(255,255,255,.1);color:#c9d2ff;touch-action:manipulation;-webkit-tap-highlight-color:rgba(47,91,255,.4)}
 .auth-tabs button.active{background:#2f5bff;color:#fff}
 .auth-error{color:#ff6a5f;font-size:13px;min-height:18px}.auth-success{color:#5fd0ff;font-size:13px;min-height:18px}
 .avatar-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
@@ -47,10 +47,50 @@ button,.go,.btn,input,.auth-box,.auth-tabs,.avatar-btn,.inv-item{touch-action:ma
 <div id="fire" class="btn hide">FIRE</div>
 <div id="reload" class="btn hide">RELOAD</div>
 <div id="userBadge" class="user-badge hide"><div class="av" id="badgeAv">🎯</div><span id="badgeName">@player</span></div>
-<div id="auth" class="screen"><h1>OFFICE WAR</h1><p>Crea un account o accedi</p><div class="auth-box"><div class="auth-tabs"><button type="button" id="tabRegister" class="active">Crea Account</button><button type="button" id="tabLogin">Accedi</button></div><input type="text" id="username" placeholder="Nome utente" maxlength="20" autocomplete="username"><input type="email" id="email" placeholder="Email" autocomplete="email"><input type="password" id="password" placeholder="Password" minlength="6" autocomplete="current-password"><div id="avatarSection"><p style="font-size:13px;color:#8fa0ff">Scegli un'icona</p><div class="avatar-grid" id="avatarGrid"></div></div><p id="authMsg" class="auth-error"></p><button type="button" class="go" id="authSubmit">Crea Account</button></div></div>
-<div id="start" class="screen hide"><h1>OFFICE WAR</h1><p>Arma 3D in prima persona. Inquadra le persone e premi FIRE.</p><p id="equippedInfo" style="font-size:14px;color:#5fd0ff"></p><button type="button" class="go" id="go">Avvia</button><button type="button" class="go secondary small" id="openInv">Inventario</button><p id="note"></p><button type="button" class="go secondary" id="logout" style="margin-top:8px;font-size:14px;padding:10px 20px">Esci</button></div>
-<div id="inventory" class="screen hide"><h1 style="font-size:28px">INVENTARIO</h1><div class="inv-list" id="invList"></div><button type="button" class="go secondary" id="closeInv">Indietro</button></div>
-<div id="end" class="screen hide"><h1 id="endTitle">VICTORY</h1><p id="endStats"></p><button type="button" class="go" id="again">Rigioca</button><button type="button" class="go secondary small" id="endToInv">Inventario</button></div>
+
+<div id="auth" class="screen">
+  <h1>OFFICE WAR</h1>
+  <p>Crea un account o accedi</p>
+  <div class="auth-box">
+    <div class="auth-tabs">
+      <button type="button" id="tabRegister" class="active" onclick="window.__switchAuth&&window.__switchAuth('register')">Crea Account</button>
+      <button type="button" id="tabLogin" onclick="window.__switchAuth&&window.__switchAuth('login')">Accedi</button>
+    </div>
+    <input type="text" id="username" placeholder="Nome utente" maxlength="20" autocomplete="username">
+    <input type="email" id="email" placeholder="Email" autocomplete="email">
+    <input type="password" id="password" placeholder="Password" minlength="6" autocomplete="current-password">
+    <div id="avatarSection">
+      <p style="font-size:13px;color:#8fa0ff">Scegli un'icona</p>
+      <div class="avatar-grid" id="avatarGrid"></div>
+    </div>
+    <p id="authMsg" class="auth-error"></p>
+    <button type="button" class="go" id="authSubmit" onclick="window.__doAuth&&window.__doAuth()">Crea Account</button>
+  </div>
+</div>
+
+<div id="start" class="screen hide">
+  <h1>OFFICE WAR</h1>
+  <p>Arma 3D in prima persona. Inquadra le persone e premi FIRE.</p>
+  <p id="equippedInfo" style="font-size:14px;color:#5fd0ff"></p>
+  <button type="button" class="go" id="go">Avvia</button>
+  <button type="button" class="go secondary small" id="openInv">Inventario</button>
+  <p id="note"></p>
+  <button type="button" class="go secondary" id="logout" style="margin-top:8px;font-size:14px;padding:10px 20px">Esci</button>
+</div>
+
+<div id="inventory" class="screen hide">
+  <h1 style="font-size:28px">INVENTARIO</h1>
+  <div class="inv-list" id="invList"></div>
+  <button type="button" class="go secondary" id="closeInv">Indietro</button>
+</div>
+
+<div id="end" class="screen hide">
+  <h1 id="endTitle">VICTORY</h1>
+  <p id="endStats"></p>
+  <button type="button" class="go" id="again">Rigioca</button>
+  <button type="button" class="go secondary small" id="endToInv">Inventario</button>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
