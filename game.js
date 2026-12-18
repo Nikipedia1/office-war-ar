@@ -1,1 +1,2 @@
-(()=>{const s=document.createElement("script");s.src=encodeURI("./office-war-game (1).js");s.onerror=()=>{document.body.insertAdjacentHTML("beforeend",'<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0f14;color:#ffd24a;padding:24px;text-align:center;z-index:9999;font:16px system-ui">Errore: file gioco non trovato</div>');};document.head.appendChild(s);})();
+/* La versione Royale e tutta in index.html - questo file non e usato */
+console.info("Office War Royale: usa index.html");
