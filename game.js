@@ -1,0 +1,1 @@
+(()=>{const s=document.createElement("script");s.src="./office-war-game%20(1).js";s.onerror=()=>{document.body.innerHTML='<div style="color:#ffd24a;padding:24px;font:16px system-ui;text-align:center">Errore: file gioco non trovato</div>';};document.body.appendChild(s);})();
