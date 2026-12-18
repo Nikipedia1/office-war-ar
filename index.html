@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Office War - AR Shooter</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Trasforma la pausa pranzo in una zona di guerra! Punta la fotocamera sulle persone e mettile fuori gioco.">
+<meta name="theme-color" content="#0a0e1a">
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
+  #cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#10131c}
+  #c{position:fixed;inset:0;width:100%;height:100%}
+  .btn{position:fixed;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(255,255,255,.15);backdrop-filter:blur(4px);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;touch-action:none}
+  #fire{left:max(28px,env(safe-area-inset-left));bottom:max(28px,env(safe-area-inset-bottom));width:96px;height:96px;font-size:15px;letter-spacing:1px}
+  #fire:active{background:rgba(255,80,60,.55)}
+  #reload{left:max(150px,calc(env(safe-area-inset-left) + 130px));bottom:max(28px,env(safe-area-inset-bottom));width:60px;height:60px;font-size:11px}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:rgba(8,12,30,.9)}
+  .screen h1{margin:0;font-size:44px;letter-spacing:3px;font-style:italic}
+  .screen p{margin:0;max-width:460px;color:#c9d2ff;line-height:1.45}
+  .go{padding:14px 34px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:#2f5bff;color:#fff}
+  .go:disabled{opacity:.5}
+  #end h1{font-size:64px}
+  .hide{display:none!important}
+  #note{font-size:13px;color:#8fa0ff;min-height:18px}
+</style>
+</head>
+<body>
+<video id="cam" playsinline muted autoplay></video>
+<canvas id="c"></canvas>
+<div id="fire" class="btn hide">FIRE</div>
+<div id="reload" class="btn hide">RELOAD</div>
+
+<div id="start" class="screen">
+  <h1>OFFICE WAR</h1>
+  <p>Gira il telefono in orizzontale e inquadra le persone attorno a te. Metti il mirino su qualcuno e premi FIRE per metterlo fuori gioco. Hai 60 secondi per eliminarne 3.</p>
+  <p style="font-size:13px;color:#8fa0ff">Gioco tra amici: dillo a chi hai intorno prima di iniziare.</p>
+  <button class="go" id="go">Avvia</button>
+  <p id="note"></p>
+</div>
+<div id="end" class="screen hide">
+  <h1 id="endTitle">VICTORY</h1>
+  <p id="endStats"></p>
+  <button class="go" id="again">Rigioca</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const cv = $("c"), ctx = cv.getContext("2d"), video = $("cam");
+let W = 0, H = 0;
+function resize(){
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W*d; cv.height = H*d; ctx.setTransform(d,0,0,d,0,0);
+}
+addEventListener("resize", resize); resize();
+
+/* ---------- audio / haptics ---------- */
+let ac = null;
+function beep(f,dur,type="square",vol=.12,slide=0){
+  if(!ac) return; const o=ac.createOscillator(), g=ac.createGain();
+  o.type=type; o.frequency.value=f;
+  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide), ac.currentTime+dur);
+  g.gain.value=vol; g.gain.exponentialRampToValueAtTime(.001, ac.currentTime+dur);
+  o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+dur);
+}
+const sfx = {
+  shot:()=>{beep(520,.12,"sawtooth",.15,-420);beep(120,.1,"square",.12,-60);},
+  hit:()=>beep(900,.08,"triangle",.14),
+  down:()=>{beep(300,.25,"sawtooth",.15,-200);beep(700,.1,"triangle",.12);},
+  empty:()=>beep(200,.04,"square",.08),
+  reload:()=>{beep(300,.06,"square",.1);setTimeout(()=>beep(450,.06,"square",.1),220);},
+  win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.2,"triangle",.15),i*140)),
+  lose:()=>[300,240,180].forEach((f,i)=>setTimeout(()=>beep(f,.3,"sawtooth",.15),i*200))
+};
+const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(_){} };
+
+/* ---------- person detection ---------- */
+let model = null, detecting = false, lastDetect = 0;
+let tracks = [];                       // {x,y,w,h (screen px), seen, downedUntil, id}
+let nextId = 1;
+const DETECT_EVERY = 90;               // ms
+
+// video pixel -> screen pixel (video is object-fit: cover)
+function mapBox(b){
+  const vw = video.videoWidth, vh = video.videoHeight;
+  const s = Math.max(W/vw, H/vh), ox = (W - vw*s)/2, oy = (H - vh*s)/2;
+  return { x: b[0]*s+ox, y: b[1]*s+oy, w: b[2]*s, h: b[3]*s };
+}
+async function detect(now){
+  if (!model || detecting || !video.videoWidth || now-lastDetect < DETECT_EVERY) return;
+  detecting = true; lastDetect = now;
+  try {
+    const preds = await model.detect(video, 10, 0.45);
+    const people = preds.filter(p => p.class === "person").map(p => mapBox(p.bbox));
+    mergeTracks(people, performance.now());
+  } catch(_){}
+  detecting = false;
+}
+function mergeTracks(boxes, t){
+  const used = new Set();
+  for (const b of boxes){
+    const cx = b.x+b.w/2, cy = b.y+b.h/2;
+    let best = null, bd = 1e9;
+    for (const tr of tracks){
+      if (used.has(tr)) continue;
+      const d = Math.hypot(tr.x+tr.w/2-cx, tr.y+tr.h/2-cy);
+      if (d < bd && d < Math.max(tr.w, tr.h)*0.7) { bd = d; best = tr; }
+    }
+    if (best){ used.add(best);
+      // smooth to avoid jitter
+      best.x += (b.x-best.x)*.6; best.y += (b.y-best.y)*.6; best.w += (b.w-best.w)*.6; best.h += (b.h-best.h)*.6; best.seen = t;
+    } else { const tr = { id: nextId++, ...b, seen: t, downedUntil: 0, hitT: 0 }; tracks.push(tr); used.add(tr); }
+  }
+  tracks = tracks.filter(tr => t - tr.seen < (tr.downedUntil > t ? 2500 : 600));
+}
+
+/* ---------- game ---------- */
+const MAX_AMMO = 12, GOAL = 3, TIME = 60;
+let state = "menu", ammo, score, downed, shots, hits, reloadT, recoil, flash, timeLeft, lastT, floaters, particles, downedIds;
+let hitMarker = 0;
+
+function newGame(){
+  ammo = MAX_AMMO; score = 0; downed = 0; shots = 0; hits = 0; reloadT = 0; recoil = 0; flash = 0;
+  timeLeft = TIME; floaters = []; particles = []; downedIds = new Set(); tracks = [];
+  state = "play";
+}
+function end(win){
+  state = "over"; (win ? sfx.win : sfx.lose)();
+  $("fire").classList.add("hide"); $("reload").classList.add("hide");
+  $("endTitle").textContent = win ? "VICTORY" : "TIME UP";
+  $("endTitle").style.color = win ? "#5fd0ff" : "#ff6a5f";
+  const acc = shots ? Math.round(hits/shots*100) : 0;
+  $("endStats").innerHTML = `Eliminati: <b>${downed}/${GOAL}</b> &nbsp;·&nbsp; Punti: <b>${score}</b> &nbsp;·&nbsp; Precisione: <b>${acc}%</b>`;
+  $("end").classList.remove("hide");
+}
+function startReload(){ if(reloadT>0||ammo===MAX_AMMO||state!=="play") return; reloadT=1.1; sfx.reload(); }
+function spark(x,y,col,n){ for(let i=0;i<n;i++){ const a=Math.random()*6.28,s=60+Math.random()*220; particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,life:.4+Math.random()*.3,col}); } }
+
+function fire(){
+  if (state!=="play" || reloadT>0) return;
+  if (ammo<=0){ sfx.empty(); startReload(); return; }
+  ammo--; shots++; recoil=1; flash=.08; sfx.shot(); vib(15);
+  const cx=W/2, cy=H/2, now=performance.now();
+  // the nearest (smallest) box under the crosshair wins, so people in front/behind resolve sensibly
+  let target = null;
+  for (const t of tracks){
+    if (cx>=t.x && cx<=t.x+t.w && cy>=t.y && cy<=t.y+t.h && t.downedUntil<=now){
+      if (!target || t.w*t.h < target.w*target.h) target = t;
+    }
+  }
+  if (target){
+    hits++; hitMarker = .25; target.hitT = .25; sfx.hit(); spark(cx,cy,"#ffd24a",10);
+    target.hp = (target.hp ?? 2) - 1;
+    if (target.hp <= 0){
+      target.downedUntil = now + 4000; downed++; score += 100; sfx.down(); vib(50);
+      floaters.push({x:cx,y:cy-40,t:0,txt:"+100"}); spark(cx,cy,"#5fd0ff",26);
+      if (downed >= GOAL) setTimeout(()=>end(true), 700);
+    } else { score += 20; floaters.push({x:cx,y:cy-40,t:0,txt:"+20"}); }
+  }
+  if (ammo===0) setTimeout(startReload, 250);
+}
+
+/* ---------- render ---------- */
+function frame(ts){
+  const dt = Math.min(.05, (ts-(lastT||ts))/1000); lastT = ts;
+  ctx.clearRect(0,0,W,H);
+  if (state!=="menu"){
+    detect(ts);
+    if (state==="play"){
+      timeLeft -= dt; if (timeLeft<=0){ timeLeft=0; end(false); }
+      if (reloadT>0){ reloadT-=dt; if(reloadT<=0){ ammo=MAX_AMMO; reloadT=0; } }
+    }
+    recoil=Math.max(0,recoil-dt*7); flash=Math.max(0,flash-dt); hitMarker=Math.max(0,hitMarker-dt);
+    drawTracks(dt); drawFx(dt); drawGun(); drawHud();
+  }
+  requestAnimationFrame(frame);
+}
+function drawTracks(dt){
+  const now = performance.now(), cx=W/2, cy=H/2;
+  for (const t of tracks){
+    t.hitT = Math.max(0, (t.hitT||0)-dt);
+    const down = t.downedUntil > now;
+    const over = cx>=t.x && cx<=t.x+t.w && cy>=t.y && cy<=t.y+t.h && !down;
+    const col = down ? "#5fd0ff" : over ? "#ff3b30" : "rgba(255,255,255,.75)";
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = over ? 4 : 2;
+    if (t.hitT>0){ ctx.fillStyle="rgba(255,60,50,.28)"; ctx.fillRect(t.x,t.y,t.w,t.h); }
+    if (down){ ctx.fillStyle="rgba(40,120,255,.25)"; ctx.fillRect(t.x,t.y,t.w,t.h); }
+    // corner brackets
+    const L = Math.min(t.w,t.h)*.2;
+    ctx.beginPath();
+    for (const [x,y,sx,sy] of [[t.x,t.y,1,1],[t.x+t.w,t.y,-1,1],[t.x,t.y+t.h,1,-1],[t.x+t.w,t.y+t.h,-1,-1]]){
+      ctx.moveTo(x+sx*L,y); ctx.lineTo(x,y); ctx.lineTo(x,y+sy*L);
+    }
+    ctx.stroke();
+    ctx.font="bold 13px system-ui"; ctx.textAlign="left"; ctx.fillStyle=col;
+    ctx.fillText(down ? "OUT" : (t.hp??2)===1 ? "HIT x1 left" : "TARGET", t.x+4, t.y-6);
+    ctx.restore();
+  }
+}
+function drawFx(dt){
+  for (const p of particles){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=300*dt; }
+  particles = particles.filter(p=>p.t<p.life);
+  for (const p of particles){ ctx.globalAlpha=1-p.t/p.life; ctx.fillStyle=p.col; ctx.fillRect(p.x,p.y,4,4); }
+  ctx.globalAlpha=1;
+  for (const f of floaters) f.t+=dt;
+  floaters = floaters.filter(f=>f.t<.8);
+  ctx.font="bold 22px system-ui"; ctx.textAlign="center";
+  for (const f of floaters){ ctx.globalAlpha=1-f.t/.8; ctx.fillStyle="#ffe27a"; ctx.fillText(f.txt,f.x,f.y-f.t*60); }
+  ctx.globalAlpha=1;
+}
+function drawGun(){
+  const s=Math.min(W,H)/420, sway=Math.sin(performance.now()/650)*3*s, rc=recoil*26*s;
+  ctx.save(); ctx.translate(W*.7+sway, H-10*s+rc*.6); ctx.rotate(-recoil*.12); ctx.scale(s,s);
+  if (flash>0){
+    ctx.fillStyle="rgba(255,220,120,.95)"; ctx.shadowColor="#ffb040"; ctx.shadowBlur=30;
+    ctx.beginPath(); ctx.moveTo(-6,-250); ctx.lineTo(18,-310); ctx.lineTo(0,-280); ctx.lineTo(34,-290); ctx.lineTo(10,-250); ctx.closePath(); ctx.fill(); ctx.shadowBlur=0;
+  }
+  const g=ctx.createLinearGradient(-50,0,50,0); g.addColorStop(0,"#2a2d36"); g.addColorStop(.5,"#565b69"); g.addColorStop(1,"#1d2027");
+  ctx.fillStyle=g; ctx.strokeStyle="#0d0f14"; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(-34,-70); ctx.lineTo(-30,-250); ctx.lineTo(30,-250); ctx.lineTo(34,-70); ctx.lineTo(60,0); ctx.lineTo(-60,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle="#12141a"; ctx.fillRect(-9,-272,18,26); ctx.fillStyle="#ff9a3a"; ctx.fillRect(-4,-266,8,14);
+  ctx.fillStyle="#12141a"; ctx.fillRect(-26,-98,16,16); ctx.fillRect(10,-98,16,16);
+  ctx.restore();
+}
+function drawHud(){
+  const m=18;
+  ctx.shadowColor="#000"; ctx.shadowBlur=6; ctx.fillStyle="#fff";
+  ctx.textAlign="center"; ctx.font="bold 26px system-ui"; ctx.fillText(String(Math.ceil(timeLeft)), W/2, 36);
+  ctx.font="bold 13px system-ui"; ctx.fillText(`ELIMINATI ${downed}/${GOAL} · ${score} PT`, W/2, 56);
+  ctx.textAlign="right"; ctx.font="bold 26px system-ui"; ctx.fillText(reloadT>0 ? "RICARICA…" : `${ammo} / ${MAX_AMMO}`, W-m, 36);
+  if (!model){ ctx.textAlign="left"; ctx.font="bold 13px system-ui"; ctx.fillText("Carico il rilevamento persone…", m, 30); }
+  ctx.shadowBlur=0;
+  // crosshair (turns red on hit)
+  ctx.strokeStyle = hitMarker>0 ? "#ff3b30" : "rgba(255,255,255,.9)"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(W/2,H/2,16,0,7);
+  ctx.moveTo(W/2-26,H/2); ctx.lineTo(W/2-8,H/2); ctx.moveTo(W/2+8,H/2); ctx.lineTo(W/2+26,H/2);
+  ctx.moveTo(W/2,H/2-26); ctx.lineTo(W/2,H/2-8); ctx.moveTo(W/2,H/2+8); ctx.lineTo(W/2,H/2+26); ctx.stroke();
+}
+
+/* ---------- boot ---------- */
+async function startCamera(){
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ideal:"environment"}, width:{ideal:1280}, height:{ideal:720} }, audio:false });
+    video.srcObject = s; await video.play(); return true;
+  } catch(_){ return false; }
+}
+async function loadModel(){
+  try {
+    if (!window.cocoSsd) return false;
+    await tf.ready();
+    model = await cocoSsd.load({ base:"lite_mobilenet_v2" });
+    return true;
+  } catch(_){ return false; }
+}
+async function boot(){
+  $("go").disabled = true; $("note").textContent = "Avvio camera e rilevamento persone…";
+  try { ac = ac || new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); } catch(_){}
+  const cam = await startCamera();
+  if (!cam){ $("note").textContent = "Camera non disponibile: apri la pagina in HTTPS e consenti l'accesso alla fotocamera."; $("go").disabled=false; return; }
+  try { await document.documentElement.requestFullscreen(); screen.orientation?.lock?.("landscape").catch(()=>{}); } catch(_){}
+  const ok = await loadModel();
+  if (!ok){ $("note").textContent = "Impossibile caricare il modello di rilevamento (serve connessione internet)."; $("go").disabled=false; return; }
+  $("start").classList.add("hide"); $("end").classList.add("hide");
+  $("fire").classList.remove("hide"); $("reload").classList.remove("hide");
+  $("go").disabled=false; newGame();
+}
+$("go").addEventListener("click", boot);
+$("again").addEventListener("click", () => { $("end").classList.add("hide"); $("fire").classList.remove("hide"); $("reload").classList.remove("hide"); newGame(); });
+const press = (id,fn) => $(id).addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); fn(); });
+press("fire", fire); press("reload", startReload);
+addEventListener("keydown", e => { if(e.code==="Space"){ e.preventDefault(); fire(); } if(e.code==="KeyR") startReload(); });
+document.addEventListener("touchmove", e => e.preventDefault(), { passive:false });
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
