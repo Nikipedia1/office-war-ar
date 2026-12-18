@@ -14,12 +14,13 @@
   #fire{left:max(28px,env(safe-area-inset-left));bottom:max(28px,env(safe-area-inset-bottom));width:96px;height:96px;font-size:15px;letter-spacing:1px}
   #fire:active{background:rgba(255,80,60,.55)}
   #reload{left:max(150px,calc(env(safe-area-inset-left) + 130px));bottom:max(28px,env(safe-area-inset-bottom));width:60px;height:60px;font-size:11px}
-  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:rgba(8,12,30,.92);z-index:20}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:rgba(8,12,30,.92);z-index:20;overflow-y:auto}
   .screen h1{margin:0;font-size:42px;letter-spacing:3px;font-style:italic}
   .screen p{margin:0;max-width:460px;color:#c9d2ff;line-height:1.45}
   .go{padding:14px 34px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:#2f5bff;color:#fff;cursor:pointer}
   .go:disabled{opacity:.5}
   .go.secondary{background:transparent;border:2px solid #2f5bff}
+  .go.small{padding:10px 20px;font-size:14px}
   #end h1{font-size:64px}
   .hide{display:none!important}
   #note{font-size:13px;color:#8fa0ff;min-height:18px}
@@ -40,17 +41,13 @@
   .auth-error{color:#ff6a5f;font-size:13px;min-height:18px}
   .auth-success{color:#5fd0ff;font-size:13px;min-height:18px}
 
-  .avatar-grid{
-    display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:4px 0 2px;
-  }
+  .avatar-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:4px 0 2px}
   .avatar-btn{
     width:100%;aspect-ratio:1;border-radius:50%;border:3px solid transparent;
     background:rgba(255,255,255,.1);font-size:22px;cursor:pointer;
     display:flex;align-items:center;justify-content:center;transition:all .15s;
   }
-  .avatar-btn.selected{
-    border-color:#2f5bff;background:rgba(47,91,255,.35);transform:scale(1.08);
-  }
+  .avatar-btn.selected{border-color:#2f5bff;background:rgba(47,91,255,.35);transform:scale(1.08)}
 
   .user-badge{
     position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));
@@ -61,6 +58,25 @@
     width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);
     display:flex;align-items:center;justify-content:center;font-size:16px;
   }
+
+  /* Inventory */
+  .inv-list{width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px;margin:8px 0}
+  .inv-item{
+    display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;
+    background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);text-align:left;
+  }
+  .inv-item.equipped{border-color:#2f5bff;background:rgba(47,91,255,.18)}
+  .inv-item .icon{font-size:28px;width:40px;text-align:center}
+  .inv-item .info{flex:1}
+  .inv-item .info .name{font-weight:700;font-size:15px}
+  .inv-item .info .stats{font-size:12px;color:#8fa0ff;margin-top:2px}
+  .inv-item button{
+    padding:8px 14px;border-radius:8px;border:0;font-weight:700;font-size:13px;cursor:pointer;
+    background:#2f5bff;color:#fff;
+  }
+  .inv-item.equipped button{background:rgba(255,255,255,.15)}
+  .inv-locked{opacity:.45}
+  .inv-locked button{background:#444;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -73,44 +89,53 @@
   <span id="badgeName">@player</span>
 </div>
 
+<!-- AUTH -->
 <div id="auth" class="screen">
   <h1>OFFICE WAR</h1>
   <p style="margin-bottom:8px">Crea un account o accedi per giocare</p>
-
   <div class="auth-box">
     <div class="auth-tabs">
       <button type="button" id="tabRegister" class="active">Crea Account</button>
       <button type="button" id="tabLogin">Accedi</button>
     </div>
-
     <input type="text" id="username" placeholder="Nome utente" autocomplete="username" maxlength="20">
     <input type="email" id="email" placeholder="Email" autocomplete="email">
     <input type="password" id="password" placeholder="Password" autocomplete="new-password" minlength="6">
-
     <div id="avatarSection">
       <p style="font-size:13px;color:#8fa0ff;margin:4px 0 2px">Scegli un'icona</p>
       <div class="avatar-grid" id="avatarGrid"></div>
     </div>
-
     <p id="authMsg" class="auth-error"></p>
-
     <button class="go" id="authSubmit">Crea Account</button>
   </div>
 </div>
 
+<!-- START -->
 <div id="start" class="screen hide">
   <h1>OFFICE WAR</h1>
   <p>Gira il telefono in orizzontale e inquadra le persone attorno a te. Metti il mirino su qualcuno e premi FIRE per metterlo fuori gioco. Hai 60 secondi per eliminarne 3.</p>
   <p style="font-size:13px;color:#8fa0ff">Gioco tra amici: dillo a chi hai intorno prima di iniziare.</p>
+  <p id="equippedInfo" style="font-size:14px;color:#5fd0ff"></p>
   <button class="go" id="go">Avvia</button>
+  <button class="go secondary small" id="openInv">Inventario</button>
   <p id="note"></p>
   <button class="go secondary" id="logout" style="margin-top:8px;font-size:14px;padding:10px 20px">Esci</button>
 </div>
 
+<!-- INVENTORY -->
+<div id="inventory" class="screen hide">
+  <h1 style="font-size:28px">INVENTARIO</h1>
+  <p style="font-size:13px;color:#8fa0ff">Scegli l'arma da equipaggiare</p>
+  <div class="inv-list" id="invList"></div>
+  <button class="go secondary" id="closeInv">Indietro</button>
+</div>
+
+<!-- END -->
 <div id="end" class="screen hide">
   <h1 id="endTitle">VICTORY</h1>
   <p id="endStats"></p>
   <button class="go" id="again">Rigioca</button>
+  <button class="go secondary small" id="endToInv">Inventario</button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -131,10 +156,162 @@ addEventListener("resize", resize); resize();
 
 const SUPABASE_URL = "https://iwvryguczimqlaeihxol.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml3dnJ5Z3VjemltcWxhZWloeG9sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MTU5MTksImV4cCI6MjExMzE5MTkxOX0.w8duBP7J4NMd9P_ibev8I5c3dmowGbB0qoQ8ASgsi-I";
-
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// Avatar choices
+/* ---------- WEAPONS / INVENTORY ---------- */
+const WEAPONS = {
+  pistol: {
+    id: "pistol",
+    name: "Pistola",
+    icon: "🔫",
+    damage: 35,
+    ammo: 12,
+    shieldPierce: 0,
+    unlockScore: 0,
+    desc: "Armamento standard"
+  },
+  rifle: {
+    id: "rifle",
+    name: "Fucile",
+    icon: "🔫",
+    damage: 55,
+    ammo: 8,
+    shieldPierce: 0,
+    unlockScore: 150,
+    desc: "Alto danno, poche munizioni"
+  },
+  smg: {
+    id: "smg",
+    name: "Mitra",
+    icon: "⚡",
+    damage: 28,
+    ammo: 20,
+    shieldPierce: 0,
+    unlockScore: 300,
+    desc: "Tante munizioni, danno medio"
+  },
+  laser: {
+    id: "laser",
+    name: "Laser",
+    icon: "💠",
+    damage: 40,
+    ammo: 10,
+    shieldPierce: 0.5, // 50% scudo ignorato
+    unlockScore: 500,
+    desc: "Travalica il 50% dello scudo"
+  },
+  plasma: {
+    id: "plasma",
+    name: "Plasma",
+    icon: "🔥",
+    damage: 70,
+    ammo: 6,
+    shieldPierce: 0.3,
+    unlockScore: 800,
+    desc: "Danno devastante"
+  }
+};
+
+let inventory = ["pistol"];          // owned weapon ids
+let equippedWeapon = "pistol";
+let totalScore = 0;                 // lifetime score for unlocks
+
+function getWeapon(){
+  return WEAPONS[equippedWeapon] || WEAPONS.pistol;
+}
+
+function loadInventoryFromUser(user){
+  const meta = user?.user_metadata || {};
+  inventory = Array.isArray(meta.inventory) && meta.inventory.length ? meta.inventory : ["pistol"];
+  equippedWeapon = meta.equippedWeapon && WEAPONS[meta.equippedWeapon] ? meta.equippedWeapon : "pistol";
+  totalScore = typeof meta.totalScore === "number" ? meta.totalScore : 0;
+
+  // Auto-unlock based on totalScore
+  Object.values(WEAPONS).forEach(w => {
+    if (totalScore >= w.unlockScore && !inventory.includes(w.id)){
+      inventory.push(w.id);
+    }
+  });
+  updateEquippedInfo();
+}
+
+async function saveInventory(){
+  if (!currentUser) return;
+  try {
+    await supabase.auth.updateUser({
+      data: {
+        inventory,
+        equippedWeapon,
+        totalScore
+      }
+    });
+  } catch(e){ console.warn("Save inv failed", e); }
+}
+
+function unlockCheck(scoreGained){
+  totalScore += scoreGained;
+  let unlocked = [];
+  Object.values(WEAPONS).forEach(w => {
+    if (totalScore >= w.unlockScore && !inventory.includes(w.id)){
+      inventory.push(w.id);
+      unlocked.push(w.name);
+    }
+  });
+  saveInventory();
+  return unlocked;
+}
+
+function updateEquippedInfo(){
+  const w = getWeapon();
+  $("equippedInfo").textContent = `Arma: ${w.icon} ${w.name}  ·  Danno ${w.damage}  ·  Munizioni ${w.ammo}`;
+}
+
+function renderInventory(){
+  const list = $("invList");
+  list.innerHTML = "";
+  Object.values(WEAPONS).forEach(w => {
+    const owned = inventory.includes(w.id);
+    const equipped = equippedWeapon === w.id;
+    const div = document.createElement("div");
+    div.className = "inv-item" + (equipped ? " equipped" : "") + (!owned ? " inv-locked" : "");
+    div.innerHTML = `
+      <div class="icon">${w.icon}</div>
+      <div class="info">
+        <div class="name">${w.name}${equipped ? " ✓" : ""}</div>
+        <div class="stats">Danno ${w.damage} · Munizioni ${w.ammo}${w.shieldPierce ? " · Penetra scudo "+Math.round(w.shieldPierce*100)+"%" : ""}</div>
+        <div class="stats">${owned ? w.desc : "Sblocca a " + w.unlockScore + " punti totali"}</div>
+      </div>
+      <button>${!owned ? "🔒" : equipped ? "Equipaggiata" : "Equipaggia"}</button>
+    `;
+    const btn = div.querySelector("button");
+    if (owned && !equipped){
+      btn.addEventListener("click", () => {
+        equippedWeapon = w.id;
+        saveInventory();
+        updateEquippedInfo();
+        renderInventory();
+      });
+    }
+    list.appendChild(div);
+  });
+}
+
+$("openInv").addEventListener("click", () => {
+  renderInventory();
+  $("start").classList.add("hide");
+  $("inventory").classList.remove("hide");
+});
+$("endToInv").addEventListener("click", () => {
+  renderInventory();
+  $("end").classList.add("hide");
+  $("inventory").classList.remove("hide");
+});
+$("closeInv").addEventListener("click", () => {
+  $("inventory").classList.add("hide");
+  $("start").classList.remove("hide");
+});
+
+/* ---------- AUTH ---------- */
 const AVATARS = ["🎯","🔥","⚡","💀","😎","🤖","🥷","🚀","🦊","🐺","🦁","🐯","🐉","👾","💣"];
 let selectedAvatar = AVATARS[0];
 
@@ -166,11 +343,15 @@ function setUserUI(user){
   $("badgeAv").textContent = avatar;
   $("badgeName").textContent = "@" + username;
   $("userBadge").classList.remove("hide");
+  loadInventoryFromUser(user);
 }
 
 function clearUserUI(){
   currentUser = null;
   $("userBadge").classList.add("hide");
+  inventory = ["pistol"];
+  equippedWeapon = "pistol";
+  totalScore = 0;
 }
 
 function showAuthMsg(text, isError = true){
@@ -202,80 +383,41 @@ $("authSubmit").addEventListener("click", async () => {
 
   try {
     if (authMode === "register"){
-      if (!username || username.length < 3){
-        showAuthMsg("Nome utente: minimo 3 caratteri");
-        $("authSubmit").disabled = false;
-        return;
-      }
-      if (!email || !email.includes("@")){
-        showAuthMsg("Inserisci un'email valida");
-        $("authSubmit").disabled = false;
-        return;
-      }
-      if (!password || password.length < 6){
-        showAuthMsg("Password: minimo 6 caratteri");
-        $("authSubmit").disabled = false;
-        return;
-      }
+      if (!username || username.length < 3){ showAuthMsg("Nome utente: minimo 3 caratteri"); $("authSubmit").disabled=false; return; }
+      if (!email || !email.includes("@")){ showAuthMsg("Inserisci un'email valida"); $("authSubmit").disabled=false; return; }
+      if (!password || password.length < 6){ showAuthMsg("Password: minimo 6 caratteri"); $("authSubmit").disabled=false; return; }
 
       const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            username,
-            avatar: selectedAvatar
-          }
-        }
+        email, password,
+        options: { data: { username, avatar: selectedAvatar, inventory: ["pistol"], equippedWeapon: "pistol", totalScore: 0 } }
       });
-
       if (error) throw error;
 
       if (data.user){
         setUserUI(data.user);
         showAuthMsg("Account creato!", false);
-        setTimeout(() => {
-          $("auth").classList.add("hide");
-          $("start").classList.remove("hide");
-        }, 700);
+        setTimeout(() => { $("auth").classList.add("hide"); $("start").classList.remove("hide"); }, 700);
       } else {
         showAuthMsg("Controlla la tua email per confermare l'account", false);
       }
     } else {
-      if (!email || !email.includes("@")){
-        showAuthMsg("Inserisci la tua email");
-        $("authSubmit").disabled = false;
-        return;
-      }
-      if (!password){
-        showAuthMsg("Inserisci la password");
-        $("authSubmit").disabled = false;
-        return;
-      }
+      if (!email || !email.includes("@")){ showAuthMsg("Inserisci la tua email"); $("authSubmit").disabled=false; return; }
+      if (!password){ showAuthMsg("Inserisci la password"); $("authSubmit").disabled=false; return; }
 
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
-
       setUserUI(data.user);
       showAuthMsg("Accesso effettuato!", false);
-      setTimeout(() => {
-        $("auth").classList.add("hide");
-        $("start").classList.remove("hide");
-      }, 500);
+      setTimeout(() => { $("auth").classList.add("hide"); $("start").classList.remove("hide"); }, 500);
     }
   } catch (err) {
     console.error(err);
     let msg = err.message || "Errore di autenticazione";
-    if (msg.includes("already registered") || msg.includes("User already registered")){
-      msg = "Email già registrata. Prova ad accedere.";
-    } else if (msg.includes("Invalid login")){
-      msg = "Email o password non validi";
-    } else if (msg.includes("Email not confirmed")){
-      msg = "Conferma prima la tua email";
-    }
+    if (msg.includes("already registered") || msg.includes("User already registered")) msg = "Email già registrata. Prova ad accedere.";
+    else if (msg.includes("Invalid login")) msg = "Email o password non validi";
+    else if (msg.includes("Email not confirmed")) msg = "Conferma prima la tua email";
     showAuthMsg(msg);
   }
-
   $("authSubmit").disabled = false;
 });
 
@@ -284,9 +426,7 @@ $("logout").addEventListener("click", async () => {
   clearUserUI();
   $("start").classList.add("hide");
   $("auth").classList.remove("hide");
-  $("username").value = "";
-  $("email").value = "";
-  $("password").value = "";
+  $("username").value = ""; $("email").value = ""; $("password").value = "";
   showAuthMsg("");
   switchAuthMode("login");
 });
@@ -305,6 +445,7 @@ supabase.auth.onAuthStateChange((event, session) => {
   else clearUserUI();
 });
 
+/* ---------- AUDIO ---------- */
 let ac = null;
 function beep(f,dur,type="square",vol=.12,slide=0){
   if(!ac) return; const o=ac.createOscillator(), g=ac.createGain();
@@ -324,14 +465,13 @@ const sfx = {
 };
 const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(_){} };
 
+/* ---------- DETECTION ---------- */
 let model = null, detecting = false, lastDetect = 0;
 let tracks = [];
 let nextId = 1;
 const DETECT_EVERY = 90;
-
 const MAX_HP = 100;
 const MAX_SHIELD = 100;
-const DAMAGE = 35;
 
 function mapBox(b){
   const vw = video.videoWidth, vh = video.videoHeight;
@@ -361,31 +501,30 @@ function mergeTracks(boxes, t){
     if (best){ used.add(best);
       best.x += (b.x-best.x)*.6; best.y += (b.y-best.y)*.6; best.w += (b.w-best.w)*.6; best.h += (b.h-best.h)*.6; best.seen = t;
     } else {
-      const tr = {
-        id: nextId++,
-        ...b,
-        seen: t,
-        downedUntil: 0,
-        hitT: 0,
-        hp: MAX_HP,
-        maxHp: MAX_HP,
-        shield: MAX_SHIELD,
-        maxShield: MAX_SHIELD
-      };
-      tracks.push(tr);
-      used.add(tr);
+      tracks.push({
+        id: nextId++, ...b, seen: t, downedUntil: 0, hitT: 0,
+        hp: MAX_HP, maxHp: MAX_HP, shield: MAX_SHIELD, maxShield: MAX_SHIELD
+      });
     }
   }
   tracks = tracks.filter(tr => t - tr.seen < (tr.downedUntil > t ? 2500 : 600));
 }
 
-const MAX_AMMO = 12, GOAL = 3, TIME = 60;
-let state = "menu", ammo, score, downed, shots, hits, reloadT, recoil, flash, timeLeft, lastT, floaters, particles, downedIds;
+/* ---------- GAME ---------- */
+const GOAL = 3, TIME = 60;
+let state = "menu", ammo, maxAmmo, score, downed, shots, hits, reloadT, recoil, flash, timeLeft, lastT, floaters, particles;
 let hitMarker = 0;
+let currentDamage = 35;
+let currentPierce = 0;
 
 function newGame(){
-  ammo = MAX_AMMO; score = 0; downed = 0; shots = 0; hits = 0; reloadT = 0; recoil = 0; flash = 0;
-  timeLeft = TIME; floaters = []; particles = []; downedIds = new Set(); tracks = [];
+  const w = getWeapon();
+  maxAmmo = w.ammo;
+  ammo = maxAmmo;
+  currentDamage = w.damage;
+  currentPierce = w.shieldPierce || 0;
+  score = 0; downed = 0; shots = 0; hits = 0; reloadT = 0; recoil = 0; flash = 0;
+  timeLeft = TIME; floaters = []; particles = []; tracks = [];
   state = "play";
 }
 function end(win){
@@ -396,10 +535,17 @@ function end(win){
   const acc = shots ? Math.round(hits/shots*100) : 0;
   const username = currentUser?.user_metadata?.username || currentUser?.email?.split("@")[0] || "";
   const userLine = username ? ` · <b>@${username}</b>` : "";
-  $("endStats").innerHTML = `Eliminati: <b>${downed}/${GOAL}</b> &nbsp;·&nbsp; Punti: <b>${score}</b> &nbsp;·&nbsp; Precisione: <b>${acc}%</b>${userLine}`;
+
+  const unlocked = unlockCheck(score);
+  let unlockText = "";
+  if (unlocked.length){
+    unlockText = `<br><span style="color:#5fd0ff">Nuove armi sbloccate: ${unlocked.join(", ")}</span>`;
+  }
+
+  $("endStats").innerHTML = `Eliminati: <b>${downed}/${GOAL}</b> &nbsp;·&nbsp; Punti: <b>${score}</b> &nbsp;·&nbsp; Precisione: <b>${acc}%</b>${userLine}${unlockText}`;
   $("end").classList.remove("hide");
 }
-function startReload(){ if(reloadT>0||ammo===MAX_AMMO||state!=="play") return; reloadT=1.1; sfx.reload(); }
+function startReload(){ if(reloadT>0||ammo===maxAmmo||state!=="play") return; reloadT=1.1; sfx.reload(); }
 function spark(x,y,col,n){ for(let i=0;i<n;i++){ const a=Math.random()*6.28,s=60+Math.random()*220; particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,life:.4+Math.random()*.3,col}); } }
 
 function fire(){
@@ -416,15 +562,19 @@ function fire(){
   if (target){
     hits++; hitMarker = .25; target.hitT = .25; sfx.hit(); spark(cx,cy,"#ffd24a",10);
 
-    let dmg = DAMAGE;
+    let dmg = currentDamage;
+    // Shield pierce
+    let shieldDmg = dmg * (1 - currentPierce);
+    let hpDmg = dmg * currentPierce;
+
     if (target.shield > 0){
-      const absorbed = Math.min(target.shield, dmg);
+      const absorbed = Math.min(target.shield, shieldDmg);
       target.shield -= absorbed;
-      dmg -= absorbed;
+      shieldDmg -= absorbed;
     }
-    if (dmg > 0){
-      target.hp -= dmg;
-    }
+    // residual shield damage goes to hp
+    hpDmg += shieldDmg;
+    target.hp -= hpDmg;
 
     if (target.hp <= 0){
       target.hp = 0;
@@ -451,7 +601,7 @@ function frame(ts){
     detect(ts);
     if (state==="play"){
       timeLeft -= dt; if (timeLeft<=0){ timeLeft=0; end(false); }
-      if (reloadT>0){ reloadT-=dt; if(reloadT<=0){ ammo=MAX_AMMO; reloadT=0; } }
+      if (reloadT>0){ reloadT-=dt; if(reloadT<=0){ ammo=maxAmmo; reloadT=0; } }
     }
     recoil=Math.max(0,recoil-dt*7); flash=Math.max(0,flash-dt); hitMarker=Math.max(0,hitMarker-dt);
     drawTracks(dt); drawFx(dt); drawGun(); drawHud();
@@ -493,17 +643,13 @@ function drawTracks(dt){
       const barH = 6;
       const barX = t.x + (t.w - barW) / 2;
       const barY = t.y - 22;
-
-      // Scudo blu
       drawBar(barX, barY, barW, barH, t.shield / t.maxShield, "#3b82f6", "rgba(0,0,0,.5)");
-      // Vita verde
       drawBar(barX, barY + barH + 3, barW, barH, t.hp / t.maxHp, "#22c55e", "rgba(0,0,0,.5)");
     }
 
     ctx.font="bold 12px system-ui"; ctx.textAlign="center"; ctx.fillStyle=col;
     const label = down ? "OUT" : over ? "TARGET" : "";
     if (label) ctx.fillText(label, t.x + t.w/2, t.y - 28);
-
     ctx.restore();
   }
 }
@@ -535,10 +681,12 @@ function drawGun(){
 }
 function drawHud(){
   const m=18;
+  const w = getWeapon();
   ctx.shadowColor="#000"; ctx.shadowBlur=6; ctx.fillStyle="#fff";
   ctx.textAlign="center"; ctx.font="bold 26px system-ui"; ctx.fillText(String(Math.ceil(timeLeft)), W/2, 36);
   ctx.font="bold 13px system-ui"; ctx.fillText(`ELIMINATI ${downed}/${GOAL} · ${score} PT`, W/2, 56);
-  ctx.textAlign="right"; ctx.font="bold 26px system-ui"; ctx.fillText(reloadT>0 ? "RICARICA…" : `${ammo} / ${MAX_AMMO}`, W-m, 36);
+  ctx.textAlign="right"; ctx.font="bold 26px system-ui"; ctx.fillText(reloadT>0 ? "RICARICA…" : `${ammo} / ${maxAmmo}`, W-m, 36);
+  ctx.font="bold 12px system-ui"; ctx.fillText(w.icon + " " + w.name, W-m, 56);
   if (!model){ ctx.textAlign="left"; ctx.font="bold 13px system-ui"; ctx.fillText("Carico il rilevamento persone…", m, 30); }
   ctx.shadowBlur=0;
   ctx.strokeStyle = hitMarker>0 ? "#ff3b30" : "rgba(255,255,255,.9)"; ctx.lineWidth=2;
@@ -569,7 +717,7 @@ async function boot(){
   try { await document.documentElement.requestFullscreen(); screen.orientation?.lock?.("landscape").catch(()=>{}); } catch(_){}
   const ok = await loadModel();
   if (!ok){ $("note").textContent = "Impossibile caricare il modello di rilevamento (serve connessione internet)."; $("go").disabled=false; return; }
-  $("start").classList.add("hide"); $("end").classList.add("hide");
+  $("start").classList.add("hide"); $("end").classList.add("hide"); $("inventory").classList.add("hide");
   $("fire").classList.remove("hide"); $("reload").classList.remove("hide");
   $("go").disabled=false; newGame();
 }
