@@ -39,10 +39,27 @@
   .auth-tabs button.active{background:#2f5bff;color:#fff}
   .auth-error{color:#ff6a5f;font-size:13px;min-height:18px}
   .auth-success{color:#5fd0ff;font-size:13px;min-height:18px}
+
+  .avatar-grid{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:4px 0 2px;
+  }
+  .avatar-btn{
+    width:100%;aspect-ratio:1;border-radius:50%;border:3px solid transparent;
+    background:rgba(255,255,255,.1);font-size:22px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:all .15s;
+  }
+  .avatar-btn.selected{
+    border-color:#2f5bff;background:rgba(47,91,255,.35);transform:scale(1.08);
+  }
+
   .user-badge{
     position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));
-    background:rgba(0,0,0,.55);padding:6px 12px;border-radius:20px;font-size:13px;z-index:15;
-    backdrop-filter:blur(6px);
+    background:rgba(0,0,0,.55);padding:5px 12px 5px 5px;border-radius:24px;font-size:13px;z-index:15;
+    backdrop-filter:blur(6px);display:flex;align-items:center;gap:8px;
+  }
+  .user-badge .av{
+    width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);
+    display:flex;align-items:center;justify-content:center;font-size:16px;
   }
 </style>
 </head>
@@ -51,7 +68,10 @@
 <canvas id="c"></canvas>
 <div id="fire" class="btn hide">FIRE</div>
 <div id="reload" class="btn hide">RELOAD</div>
-<div id="userBadge" class="user-badge hide"></div>
+<div id="userBadge" class="user-badge hide">
+  <div class="av" id="badgeAv">🎯</div>
+  <span id="badgeName">@player</span>
+</div>
 
 <div id="auth" class="screen">
   <h1>OFFICE WAR</h1>
@@ -66,6 +86,11 @@
     <input type="text" id="username" placeholder="Nome utente" autocomplete="username" maxlength="20">
     <input type="email" id="email" placeholder="Email" autocomplete="email">
     <input type="password" id="password" placeholder="Password" autocomplete="new-password" minlength="6">
+
+    <div id="avatarSection">
+      <p style="font-size:13px;color:#8fa0ff;margin:4px 0 2px">Scegli un'icona</p>
+      <div class="avatar-grid" id="avatarGrid"></div>
+    </div>
 
     <p id="authMsg" class="auth-error"></p>
 
@@ -109,13 +134,37 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// Avatar choices
+const AVATARS = ["🎯","🔥","⚡","💀","😎","🤖","🥷","🚀","🦊","🐺","🦁","🐯","🐉","👾","💣"];
+let selectedAvatar = AVATARS[0];
+
+function buildAvatarGrid(){
+  const grid = $("avatarGrid");
+  grid.innerHTML = "";
+  AVATARS.forEach(av => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "avatar-btn" + (av === selectedAvatar ? " selected" : "");
+    btn.textContent = av;
+    btn.addEventListener("click", () => {
+      selectedAvatar = av;
+      document.querySelectorAll(".avatar-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+    });
+    grid.appendChild(btn);
+  });
+}
+buildAvatarGrid();
+
 let currentUser = null;
 let authMode = "register";
 
 function setUserUI(user){
   currentUser = user;
   const username = user?.user_metadata?.username || user?.email?.split("@")[0] || "Player";
-  $("userBadge").textContent = "@" + username;
+  const avatar = user?.user_metadata?.avatar || "🎯";
+  $("badgeAv").textContent = avatar;
+  $("badgeName").textContent = "@" + username;
   $("userBadge").classList.remove("hide");
 }
 
@@ -136,6 +185,7 @@ function switchAuthMode(mode){
   $("tabLogin").classList.toggle("active", mode === "login");
   $("authSubmit").textContent = mode === "register" ? "Crea Account" : "Accedi";
   $("username").style.display = mode === "register" ? "block" : "none";
+  $("avatarSection").style.display = mode === "register" ? "block" : "none";
   showAuthMsg("");
 }
 
@@ -171,7 +221,12 @@ $("authSubmit").addEventListener("click", async () => {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { username } }
+        options: {
+          data: {
+            username,
+            avatar: selectedAvatar
+          }
+        }
       });
 
       if (error) throw error;
@@ -274,10 +329,9 @@ let tracks = [];
 let nextId = 1;
 const DETECT_EVERY = 90;
 
-// Stats per persona
 const MAX_HP = 100;
-const MAX_SHIELD = 50;
-const DAMAGE = 35; // danno per colpo
+const MAX_SHIELD = 100;
+const DAMAGE = 35;
 
 function mapBox(b){
   const vw = video.videoWidth, vh = video.videoHeight;
@@ -362,7 +416,6 @@ function fire(){
   if (target){
     hits++; hitMarker = .25; target.hitT = .25; sfx.hit(); spark(cx,cy,"#ffd24a",10);
 
-    // Danno: prima scudo, poi vita
     let dmg = DAMAGE;
     if (target.shield > 0){
       const absorbed = Math.min(target.shield, dmg);
@@ -428,7 +481,6 @@ function drawTracks(dt){
     if (t.hitT>0){ ctx.fillStyle="rgba(255,60,50,.28)"; ctx.fillRect(t.x,t.y,t.w,t.h); }
     if (down){ ctx.fillStyle="rgba(40,120,255,.25)"; ctx.fillRect(t.x,t.y,t.w,t.h); }
 
-    // Corner brackets
     const L = Math.min(t.w,t.h)*.2;
     ctx.beginPath();
     for (const [x,y,sx,sy] of [[t.x,t.y,1,1],[t.x+t.w,t.y,-1,1],[t.x,t.y+t.h,1,-1],[t.x+t.w,t.y+t.h,-1,-1]]){
@@ -436,22 +488,18 @@ function drawTracks(dt){
     }
     ctx.stroke();
 
-    // === BARRE VITA e SCUDO ===
     if (!down){
       const barW = Math.max(40, Math.min(t.w * 0.85, 120));
       const barH = 6;
       const barX = t.x + (t.w - barW) / 2;
       const barY = t.y - 22;
 
-      // Scudo (blu) sopra
-      if (t.maxShield > 0){
-        drawBar(barX, barY, barW, barH, t.shield / t.maxShield, "#3b82f6", "rgba(0,0,0,.5)");
-      }
-      // Vita (verde) sotto
+      // Scudo blu
+      drawBar(barX, barY, barW, barH, t.shield / t.maxShield, "#3b82f6", "rgba(0,0,0,.5)");
+      // Vita verde
       drawBar(barX, barY + barH + 3, barW, barH, t.hp / t.maxHp, "#22c55e", "rgba(0,0,0,.5)");
     }
 
-    // Label
     ctx.font="bold 12px system-ui"; ctx.textAlign="center"; ctx.fillStyle=col;
     const label = down ? "OUT" : over ? "TARGET" : "";
     if (label) ctx.fillText(label, t.x + t.w/2, t.y - 28);
