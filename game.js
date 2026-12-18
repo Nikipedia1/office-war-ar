@@ -1,1 +1,1 @@
-(()=>{Promise.all([fetch("./a.b64"),fetch("./b.b64")]).then(async rs=>{const t=(await rs[0].text())+(await rs[1].text());const code=new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0)));(0,eval)(code);}).catch(e=>{console.error(e);alert("Load error "+e.message);});})();
+(()=>{Promise.all([0,1,2].map(i=>fetch("./p"+i+".js.txt").then(r=>r.text()))).then(parts=>{(0,eval)(parts.join(""));}).catch(e=>{console.error(e);alert(e.message);});})();
