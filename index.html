@@ -67,7 +67,7 @@
 
     <input type="text" id="username" placeholder="Nome utente" autocomplete="username" maxlength="20">
     <input type="email" id="email" placeholder="Email" autocomplete="email">
-    <input type="password" id="password" placeholder="Password" autocomplete="new-password" minlength="4">
+    <input type="password" id="password" placeholder="Password" autocomplete="new-password" minlength="6">
 
     <p id="authMsg" class="auth-error"></p>
 
@@ -92,6 +92,7 @@
   <button class="go" id="again">Rigioca</button>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
 <script>
@@ -107,40 +108,25 @@ function resize(){
 }
 addEventListener("resize", resize); resize();
 
-/* ---------- AUTH (localStorage) ---------- */
-const USERS_KEY = "officewar_users";
-const SESSION_KEY = "officewar_session";
+/* ---------- SUPABASE AUTH (online) ---------- */
+const SUPABASE_URL = "https://iwvryguczimqlaeihxol.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_aq5gpCFP5xIQBffQiMuemw_rY56gBN4";
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 let currentUser = null;
 let authMode = "register"; // "register" | "login"
 
-function getUsers(){
-  try { return JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); }
-  catch(_){ return []; }
-}
-function saveUsers(users){
-  localStorage.setItem(USERS_KEY, JSON.stringify(users));
-}
-function setSession(user){
+function setUserUI(user){
   currentUser = user;
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ username: user.username, email: user.email }));
-  $("userBadge").textContent = "@" + user.username;
+  const username = user?.user_metadata?.username || user?.email?.split("@")[0] || "Player";
+  $("userBadge").textContent = "@" + username;
   $("userBadge").classList.remove("hide");
 }
-function clearSession(){
+
+function clearUserUI(){
   currentUser = null;
-  localStorage.removeItem(SESSION_KEY);
   $("userBadge").classList.add("hide");
-}
-function loadSession(){
-  try {
-    const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-    if (s && s.username){
-      const users = getUsers();
-      const u = users.find(x => x.username === s.username);
-      if (u){ setSession(u); return true; }
-    }
-  } catch(_){}
-  return false;
 }
 
 function showAuthMsg(text, isError = true){
@@ -154,72 +140,105 @@ function switchAuthMode(mode){
   $("tabRegister").classList.toggle("active", mode === "register");
   $("tabLogin").classList.toggle("active", mode === "login");
   $("authSubmit").textContent = mode === "register" ? "Crea Account" : "Accedi";
-  $("email").style.display = mode === "register" ? "block" : "none";
+  $("username").style.display = mode === "register" ? "block" : "none";
   showAuthMsg("");
 }
 
 $("tabRegister").addEventListener("click", () => switchAuthMode("register"));
 $("tabLogin").addEventListener("click", () => switchAuthMode("login"));
 
-$("authSubmit").addEventListener("click", () => {
+$("authSubmit").addEventListener("click", async () => {
   const username = $("username").value.trim();
   const email = $("email").value.trim().toLowerCase();
   const password = $("password").value;
 
-  if (!username || username.length < 3){
-    showAuthMsg("Nome utente: minimo 3 caratteri");
-    return;
+  $("authSubmit").disabled = true;
+  showAuthMsg("Attendi...", false);
+
+  try {
+    if (authMode === "register"){
+      if (!username || username.length < 3){
+        showAuthMsg("Nome utente: minimo 3 caratteri");
+        $("authSubmit").disabled = false;
+        return;
+      }
+      if (!email || !email.includes("@")){
+        showAuthMsg("Inserisci un'email valida");
+        $("authSubmit").disabled = false;
+        return;
+      }
+      if (!password || password.length < 6){
+        showAuthMsg("Password: minimo 6 caratteri");
+        $("authSubmit").disabled = false;
+        return;
+      }
+
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { username }
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.user){
+        setUserUI(data.user);
+        showAuthMsg("Account creato! Controlla la mail se richiesto.", false);
+        setTimeout(() => {
+          $("auth").classList.add("hide");
+          $("start").classList.remove("hide");
+        }, 800);
+      } else {
+        showAuthMsg("Controlla la tua email per confermare l'account", false);
+      }
+    } else {
+      // LOGIN
+      if (!email || !email.includes("@")){
+        showAuthMsg("Inserisci la tua email");
+        $("authSubmit").disabled = false;
+        return;
+      }
+      if (!password){
+        showAuthMsg("Inserisci la password");
+        $("authSubmit").disabled = false;
+        return;
+      }
+
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      setUserUI(data.user);
+      showAuthMsg("Accesso effettuato!", false);
+      setTimeout(() => {
+        $("auth").classList.add("hide");
+        $("start").classList.remove("hide");
+      }, 500);
+    }
+  } catch (err) {
+    console.error(err);
+    let msg = err.message || "Errore di autenticazione";
+    if (msg.includes("already registered") || msg.includes("User already registered")){
+      msg = "Email già registrata. Prova ad accedere.";
+    } else if (msg.includes("Invalid login")){
+      msg = "Email o password non validi";
+    } else if (msg.includes("Email not confirmed")){
+      msg = "Conferma prima la tua email (controlla la casella di posta)";
+    }
+    showAuthMsg(msg);
   }
-  if (authMode === "register"){
-    if (!email || !email.includes("@")){
-      showAuthMsg("Inserisci un'email valida");
-      return;
-    }
-    if (!password || password.length < 4){
-      showAuthMsg("Password: minimo 4 caratteri");
-      return;
-    }
-    const users = getUsers();
-    if (users.some(u => u.username.toLowerCase() === username.toLowerCase())){
-      showAuthMsg("Nome utente già in uso");
-      return;
-    }
-    if (users.some(u => u.email === email)){
-      showAuthMsg("Email già registrata");
-      return;
-    }
-    const newUser = { username, email, password }; // simple demo storage
-    users.push(newUser);
-    saveUsers(users);
-    setSession(newUser);
-    showAuthMsg("Account creato!", false);
-    setTimeout(() => {
-      $("auth").classList.add("hide");
-      $("start").classList.remove("hide");
-    }, 600);
-  } else {
-    // login
-    if (!password){
-      showAuthMsg("Inserisci la password");
-      return;
-    }
-    const users = getUsers();
-    const user = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
-    if (!user){
-      showAuthMsg("Credenziali non valide");
-      return;
-    }
-    setSession(user);
-    showAuthMsg("Accesso effettuato!", false);
-    setTimeout(() => {
-      $("auth").classList.add("hide");
-      $("start").classList.remove("hide");
-    }, 500);
-  }
+
+  $("authSubmit").disabled = false;
 });
 
-$("logout").addEventListener("click", () => {
-  clearSession();
+$("logout").addEventListener("click", async () => {
+  await supabase.auth.signOut();
+  clearUserUI();
   $("start").classList.add("hide");
   $("auth").classList.remove("hide");
   $("username").value = "";
@@ -229,11 +248,24 @@ $("logout").addEventListener("click", () => {
   switchAuthMode("login");
 });
 
-// Auto-login if session exists
-if (loadSession()){
-  $("auth").classList.add("hide");
-  $("start").classList.remove("hide");
-}
+// Check existing session on load
+(async () => {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session?.user){
+    setUserUI(session.user);
+    $("auth").classList.add("hide");
+    $("start").classList.remove("hide");
+  }
+})();
+
+// Listen for auth changes
+supabase.auth.onAuthStateChange((event, session) => {
+  if (session?.user){
+    setUserUI(session.user);
+  } else {
+    clearUserUI();
+  }
+});
 
 /* ---------- audio / haptics ---------- */
 let ac = null;
@@ -309,7 +341,8 @@ function end(win){
   $("endTitle").textContent = win ? "VICTORY" : "TIME UP";
   $("endTitle").style.color = win ? "#5fd0ff" : "#ff6a5f";
   const acc = shots ? Math.round(hits/shots*100) : 0;
-  const userLine = currentUser ? ` · <b>@${currentUser.username}</b>` : "";
+  const username = currentUser?.user_metadata?.username || currentUser?.email?.split("@")[0] || "";
+  const userLine = username ? ` · <b>@${username}</b>` : "";
   $("endStats").innerHTML = `Eliminati: <b>${downed}/${GOAL}</b> &nbsp;·&nbsp; Punti: <b>${score}</b> &nbsp;·&nbsp; Precisione: <b>${acc}%</b>${userLine}`;
   $("end").classList.remove("hide");
 }
