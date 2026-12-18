@@ -37,20 +37,28 @@ let currentUser=null,authMode="register";
 function setUserUI(user){currentUser=user;const username=user?.user_metadata?.username||user?.email?.split("@")[0]||"Player";const avatar=user?.user_metadata?.avatar||"🎯";$("badgeAv").textContent=avatar;$("badgeName").textContent="@"+username;$("userBadge").classList.remove("hide");loadInventoryFromUser(user);}
 function clearUserUI(){currentUser=null;$("userBadge").classList.add("hide");inventory=["pistol"];equippedWeapon="pistol";totalScore=0;}
 function showAuthMsg(text,isError=true){const el=$("authMsg");el.textContent=text;el.className=isError?"auth-error":"auth-success";}
-function switchAuthMode(mode){authMode=mode;$("tabRegister").classList.toggle("active",mode==="register");$("tabLogin").classList.toggle("active",mode==="login");$("authSubmit").textContent=mode==="register"?"Crea Account":"Accedi";$("username").style.display=mode==="register"?"block":"none";$("avatarSection").style.display=mode==="register"?"block":"none";showAuthMsg("");}
-
-const bindTap=(el,fn)=>{
-  let last=0;
-  const run=e=>{const now=Date.now();if(now-last<400)return;last=now;fn(e);};
-  el.addEventListener("pointerup",e=>{e.preventDefault();run(e);});
-  el.addEventListener("click",run);
-};
-bindTap($("tabRegister"),()=>switchAuthMode("register"));
-bindTap($("tabLogin"),()=>switchAuthMode("login"));
+function switchAuthMode(mode){
+  authMode=mode;
+  window.__authMode=mode;
+  $("tabRegister").classList.toggle("active",mode==="register");
+  $("tabLogin").classList.toggle("active",mode==="login");
+  $("authSubmit").textContent=mode==="register"?"Crea Account":"Accedi";
+  $("username").style.display=mode==="register"?"block":"none";
+  $("avatarSection").style.display=mode==="register"?"block":"none";
+  showAuthMsg("");
+}
+window.__switchAuth=switchAuthMode;
+$("tabRegister").onclick=()=>switchAuthMode("register");
+$("tabLogin").onclick=()=>switchAuthMode("login");
+$("tabRegister").ontouchend=(e)=>{e.preventDefault();switchAuthMode("register");};
+$("tabLogin").ontouchend=(e)=>{e.preventDefault();switchAuthMode("login");};
 
 async function doAuth(){
-  const username=$("username").value.trim(),email=$("email").value.trim().toLowerCase(),password=$("password").value;
-  $("authSubmit").disabled=true;showAuthMsg("Attendi...",false);
+  const username=$("username").value.trim();
+  const email=$("email").value.trim().toLowerCase();
+  const password=$("password").value;
+  $("authSubmit").disabled=true;
+  showAuthMsg("Attendi...",false);
   try{
     if(authMode==="register"){
       if(!username||username.length<3){showAuthMsg("Nome utente: min 3");$("authSubmit").disabled=false;return;}
@@ -65,19 +73,22 @@ async function doAuth(){
       if(!password){showAuthMsg("Inserisci password");$("authSubmit").disabled=false;return;}
       const {data,error}=await supabase.auth.signInWithPassword({email,password});
       if(error)throw error;
-      setUserUI(data.user);showAuthMsg("Accesso ok!",false);
+      setUserUI(data.user);
+      showAuthMsg("Accesso ok!",false);
       setTimeout(()=>{$("auth").classList.add("hide");$("start").classList.remove("hide");},500);
     }
   }catch(err){
     let msg=err.message||"Errore";
-    if(msg.includes("already registered")||msg.includes("User already registered"))msg="Email già registrata";
+    if(msg.includes("already registered")||msg.includes("User already registered"))msg="Email già registrata. Usa Accedi.";
     else if(msg.includes("Invalid login"))msg="Email o password non validi";
-    else if(msg.includes("Email not confirmed"))msg="Conferma prima la email";
+    else if(msg.includes("Email not confirmed"))msg="Conferma prima la email (o disattiva conferma in Supabase)";
     showAuthMsg(msg);
   }
   $("authSubmit").disabled=false;
 }
-bindTap($("authSubmit"),()=>{if(!$("authSubmit").disabled)doAuth();});
+window.__doAuth=()=>{if(!$("authSubmit").disabled)doAuth();};
+$("authSubmit").onclick=window.__doAuth;
+$("authSubmit").ontouchend=(e)=>{e.preventDefault();window.__doAuth();};
 
 $("logout").addEventListener("click",async()=>{await supabase.auth.signOut();clearUserUI();$("start").classList.add("hide");$("auth").classList.remove("hide");$("username").value="";$("email").value="";$("password").value="";showAuthMsg("");switchAuthMode("login");});
 (async()=>{const {data:{session}}=await supabase.auth.getSession();if(session?.user){setUserUI(session.user);$("auth").classList.add("hide");$("start").classList.remove("hide");}})();
