@@ -24,56 +24,28 @@
   #end h1{font-size:64px}
   .hide{display:none!important}
   #note{font-size:13px;color:#8fa0ff;min-height:18px}
-
   .auth-box{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}
-  .auth-box input{
-    width:100%;padding:14px 16px;border-radius:10px;border:2px solid rgba(255,255,255,.2);
-    background:rgba(255,255,255,.08);color:#fff;font-size:16px;outline:none;box-sizing:border-box;
-  }
+  .auth-box input{width:100%;padding:14px 16px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:16px;outline:none;box-sizing:border-box}
   .auth-box input:focus{border-color:#2f5bff}
   .auth-box input::placeholder{color:rgba(255,255,255,.45)}
   .auth-tabs{display:flex;gap:8px;margin-bottom:6px}
-  .auth-tabs button{
-    flex:1;padding:10px;border-radius:8px;border:0;font-weight:700;font-size:15px;cursor:pointer;
-    background:rgba(255,255,255,.1);color:#c9d2ff;
-  }
+  .auth-tabs button{flex:1;padding:10px;border-radius:8px;border:0;font-weight:700;font-size:15px;cursor:pointer;background:rgba(255,255,255,.1);color:#c9d2ff}
   .auth-tabs button.active{background:#2f5bff;color:#fff}
   .auth-error{color:#ff6a5f;font-size:13px;min-height:18px}
   .auth-success{color:#5fd0ff;font-size:13px;min-height:18px}
-
   .avatar-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:4px 0 2px}
-  .avatar-btn{
-    width:100%;aspect-ratio:1;border-radius:50%;border:3px solid transparent;
-    background:rgba(255,255,255,.1);font-size:22px;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;transition:all .15s;
-  }
+  .avatar-btn{width:100%;aspect-ratio:1;border-radius:50%;border:3px solid transparent;background:rgba(255,255,255,.1);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
   .avatar-btn.selected{border-color:#2f5bff;background:rgba(47,91,255,.35);transform:scale(1.08)}
-
-  .user-badge{
-    position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));
-    background:rgba(0,0,0,.55);padding:5px 12px 5px 5px;border-radius:24px;font-size:13px;z-index:15;
-    backdrop-filter:blur(6px);display:flex;align-items:center;gap:8px;
-  }
-  .user-badge .av{
-    width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);
-    display:flex;align-items:center;justify-content:center;font-size:16px;
-  }
-
-  /* Inventory */
+  .user-badge{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));background:rgba(0,0,0,.55);padding:5px 12px 5px 5px;border-radius:24px;font-size:13px;z-index:15;backdrop-filter:blur(6px);display:flex;align-items:center;gap:8px}
+  .user-badge .av{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:16px}
   .inv-list{width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px;margin:8px 0}
-  .inv-item{
-    display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;
-    background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);text-align:left;
-  }
+  .inv-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);text-align:left}
   .inv-item.equipped{border-color:#2f5bff;background:rgba(47,91,255,.18)}
   .inv-item .icon{font-size:28px;width:40px;text-align:center}
   .inv-item .info{flex:1}
   .inv-item .info .name{font-weight:700;font-size:15px}
   .inv-item .info .stats{font-size:12px;color:#8fa0ff;margin-top:2px}
-  .inv-item button{
-    padding:8px 14px;border-radius:8px;border:0;font-weight:700;font-size:13px;cursor:pointer;
-    background:#2f5bff;color:#fff;
-  }
+  .inv-item button{padding:8px 14px;border-radius:8px;border:0;font-weight:700;font-size:13px;cursor:pointer;background:#2f5bff;color:#fff}
   .inv-item.equipped button{background:rgba(255,255,255,.15)}
   .inv-locked{opacity:.45}
   .inv-locked button{background:#444;cursor:not-allowed}
@@ -89,7 +61,6 @@
   <span id="badgeName">@player</span>
 </div>
 
-<!-- AUTH -->
 <div id="auth" class="screen">
   <h1>OFFICE WAR</h1>
   <p style="margin-bottom:8px">Crea un account o accedi per giocare</p>
@@ -110,10 +81,9 @@
   </div>
 </div>
 
-<!-- START -->
 <div id="start" class="screen hide">
   <h1>OFFICE WAR</h1>
-  <p>Gira il telefono in orizzontale e inquadra le persone attorno a te. Metti il mirino su qualcuno e premi FIRE per metterlo fuori gioco. Hai 60 secondi per eliminarne 3.</p>
+  <p>Gira il telefono in orizzontale e inquadra le persone attorno a te. Metti il mirino su qualcuno e premi FIRE. L'arma segue i movimenti del telefono.</p>
   <p style="font-size:13px;color:#8fa0ff">Gioco tra amici: dillo a chi hai intorno prima di iniziare.</p>
   <p id="equippedInfo" style="font-size:14px;color:#5fd0ff"></p>
   <button class="go" id="go">Avvia</button>
@@ -122,7 +92,6 @@
   <button class="go secondary" id="logout" style="margin-top:8px;font-size:14px;padding:10px 20px">Esci</button>
 </div>
 
-<!-- INVENTORY -->
 <div id="inventory" class="screen hide">
   <h1 style="font-size:28px">INVENTARIO</h1>
   <p style="font-size:13px;color:#8fa0ff">Scegli l'arma da equipaggiare</p>
@@ -130,7 +99,6 @@
   <button class="go secondary" id="closeInv">Indietro</button>
 </div>
 
-<!-- END -->
 <div id="end" class="screen hide">
   <h1 id="endTitle">VICTORY</h1>
   <p id="endStats"></p>
@@ -158,295 +126,161 @@ const SUPABASE_URL = "https://iwvryguczimqlaeihxol.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml3dnJ5Z3VjemltcWxhZWloeG9sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MTU5MTksImV4cCI6MjExMzE5MTkxOX0.w8duBP7J4NMd9P_ibev8I5c3dmowGbB0qoQ8ASgsi-I";
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-/* ---------- WEAPONS / INVENTORY ---------- */
+/* ---------- DEVICE ORIENTATION (gun follows phone tilt) ---------- */
+let orient = { beta: 0, gamma: 0 }; // beta = front-back, gamma = left-right
+let orientTarget = { beta: 0, gamma: 0 };
+let orientPerm = false;
+
+function onOrient(e){
+  if (e.beta != null) orientTarget.beta = e.beta;
+  if (e.gamma != null) orientTarget.gamma = e.gamma;
+}
+async function requestOrient(){
+  try {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"){
+      const p = await DeviceOrientationEvent.requestPermission();
+      if (p === "granted"){
+        orientPerm = true;
+        window.addEventListener("deviceorientation", onOrient, true);
+      }
+    } else {
+      orientPerm = true;
+      window.addEventListener("deviceorientation", onOrient, true);
+    }
+  } catch(_){}
+}
+
+/* ---------- WEAPONS ---------- */
 const WEAPONS = {
-  pistol: {
-    id: "pistol",
-    name: "Pistola",
-    icon: "🔫",
-    damage: 35,
-    ammo: 12,
-    shieldPierce: 0,
-    unlockScore: 0,
-    desc: "Armamento standard"
-  },
-  rifle: {
-    id: "rifle",
-    name: "Fucile",
-    icon: "🔫",
-    damage: 55,
-    ammo: 8,
-    shieldPierce: 0,
-    unlockScore: 150,
-    desc: "Alto danno, poche munizioni"
-  },
-  smg: {
-    id: "smg",
-    name: "Mitra",
-    icon: "⚡",
-    damage: 28,
-    ammo: 20,
-    shieldPierce: 0,
-    unlockScore: 300,
-    desc: "Tante munizioni, danno medio"
-  },
-  laser: {
-    id: "laser",
-    name: "Laser",
-    icon: "💠",
-    damage: 40,
-    ammo: 10,
-    shieldPierce: 0.5, // 50% scudo ignorato
-    unlockScore: 500,
-    desc: "Travalica il 50% dello scudo"
-  },
-  plasma: {
-    id: "plasma",
-    name: "Plasma",
-    icon: "🔥",
-    damage: 70,
-    ammo: 6,
-    shieldPierce: 0.3,
-    unlockScore: 800,
-    desc: "Danno devastante"
-  }
+  pistol:  { id:"pistol",  name:"Pistola", icon:"🔫", damage:35, ammo:12, shieldPierce:0,   unlockScore:0,   desc:"Armamento standard", style:"pistol" },
+  rifle:   { id:"rifle",   name:"Fucile",  icon:"🔫", damage:55, ammo:8,  shieldPierce:0,   unlockScore:150, desc:"Alto danno", style:"rifle" },
+  smg:     { id:"smg",     name:"Mitra",   icon:"⚡", damage:28, ammo:20, shieldPierce:0,   unlockScore:300, desc:"Tante munizioni", style:"smg" },
+  laser:   { id:"laser",   name:"Laser",   icon:"💠", damage:40, ammo:10, shieldPierce:0.5, unlockScore:500, desc:"Penetra 50% scudo", style:"laser" },
+  plasma:  { id:"plasma",  name:"Plasma",  icon:"🔥", damage:70, ammo:6,  shieldPierce:0.3, unlockScore:800, desc:"Danno devastante", style:"plasma" }
 };
 
-let inventory = ["pistol"];          // owned weapon ids
-let equippedWeapon = "pistol";
-let totalScore = 0;                 // lifetime score for unlocks
-
-function getWeapon(){
-  return WEAPONS[equippedWeapon] || WEAPONS.pistol;
-}
+let inventory = ["pistol"], equippedWeapon = "pistol", totalScore = 0;
+function getWeapon(){ return WEAPONS[equippedWeapon] || WEAPONS.pistol; }
 
 function loadInventoryFromUser(user){
   const meta = user?.user_metadata || {};
   inventory = Array.isArray(meta.inventory) && meta.inventory.length ? meta.inventory : ["pistol"];
   equippedWeapon = meta.equippedWeapon && WEAPONS[meta.equippedWeapon] ? meta.equippedWeapon : "pistol";
   totalScore = typeof meta.totalScore === "number" ? meta.totalScore : 0;
-
-  // Auto-unlock based on totalScore
-  Object.values(WEAPONS).forEach(w => {
-    if (totalScore >= w.unlockScore && !inventory.includes(w.id)){
-      inventory.push(w.id);
-    }
-  });
+  Object.values(WEAPONS).forEach(w => { if (totalScore >= w.unlockScore && !inventory.includes(w.id)) inventory.push(w.id); });
   updateEquippedInfo();
 }
-
 async function saveInventory(){
   if (!currentUser) return;
-  try {
-    await supabase.auth.updateUser({
-      data: {
-        inventory,
-        equippedWeapon,
-        totalScore
-      }
-    });
-  } catch(e){ console.warn("Save inv failed", e); }
+  try { await supabase.auth.updateUser({ data: { inventory, equippedWeapon, totalScore } }); } catch(e){}
 }
-
 function unlockCheck(scoreGained){
   totalScore += scoreGained;
   let unlocked = [];
   Object.values(WEAPONS).forEach(w => {
-    if (totalScore >= w.unlockScore && !inventory.includes(w.id)){
-      inventory.push(w.id);
-      unlocked.push(w.name);
-    }
+    if (totalScore >= w.unlockScore && !inventory.includes(w.id)){ inventory.push(w.id); unlocked.push(w.name); }
   });
   saveInventory();
   return unlocked;
 }
-
 function updateEquippedInfo(){
   const w = getWeapon();
   $("equippedInfo").textContent = `Arma: ${w.icon} ${w.name}  ·  Danno ${w.damage}  ·  Munizioni ${w.ammo}`;
 }
-
 function renderInventory(){
-  const list = $("invList");
-  list.innerHTML = "";
+  const list = $("invList"); list.innerHTML = "";
   Object.values(WEAPONS).forEach(w => {
-    const owned = inventory.includes(w.id);
-    const equipped = equippedWeapon === w.id;
+    const owned = inventory.includes(w.id), equipped = equippedWeapon === w.id;
     const div = document.createElement("div");
     div.className = "inv-item" + (equipped ? " equipped" : "") + (!owned ? " inv-locked" : "");
-    div.innerHTML = `
-      <div class="icon">${w.icon}</div>
-      <div class="info">
-        <div class="name">${w.name}${equipped ? " ✓" : ""}</div>
-        <div class="stats">Danno ${w.damage} · Munizioni ${w.ammo}${w.shieldPierce ? " · Penetra scudo "+Math.round(w.shieldPierce*100)+"%" : ""}</div>
-        <div class="stats">${owned ? w.desc : "Sblocca a " + w.unlockScore + " punti totali"}</div>
-      </div>
-      <button>${!owned ? "🔒" : equipped ? "Equipaggiata" : "Equipaggia"}</button>
-    `;
+    div.innerHTML = `<div class="icon">${w.icon}</div><div class="info"><div class="name">${w.name}${equipped?" ✓":""}</div><div class="stats">Danno ${w.damage} · Munizioni ${w.ammo}${w.shieldPierce?" · Penetra scudo "+Math.round(w.shieldPierce*100)+"%":""}</div><div class="stats">${owned?w.desc:"Sblocca a "+w.unlockScore+" punti totali"}</div></div><button>${!owned?"🔒":equipped?"Equipaggiata":"Equipaggia"}</button>`;
     const btn = div.querySelector("button");
-    if (owned && !equipped){
-      btn.addEventListener("click", () => {
-        equippedWeapon = w.id;
-        saveInventory();
-        updateEquippedInfo();
-        renderInventory();
-      });
-    }
+    if (owned && !equipped) btn.addEventListener("click", () => { equippedWeapon = w.id; saveInventory(); updateEquippedInfo(); renderInventory(); });
     list.appendChild(div);
   });
 }
-
-$("openInv").addEventListener("click", () => {
-  renderInventory();
-  $("start").classList.add("hide");
-  $("inventory").classList.remove("hide");
-});
-$("endToInv").addEventListener("click", () => {
-  renderInventory();
-  $("end").classList.add("hide");
-  $("inventory").classList.remove("hide");
-});
-$("closeInv").addEventListener("click", () => {
-  $("inventory").classList.add("hide");
-  $("start").classList.remove("hide");
-});
+$("openInv").addEventListener("click", () => { renderInventory(); $("start").classList.add("hide"); $("inventory").classList.remove("hide"); });
+$("endToInv").addEventListener("click", () => { renderInventory(); $("end").classList.add("hide"); $("inventory").classList.remove("hide"); });
+$("closeInv").addEventListener("click", () => { $("inventory").classList.add("hide"); $("start").classList.remove("hide"); });
 
 /* ---------- AUTH ---------- */
 const AVATARS = ["🎯","🔥","⚡","💀","😎","🤖","🥷","🚀","🦊","🐺","🦁","🐯","🐉","👾","💣"];
 let selectedAvatar = AVATARS[0];
-
 function buildAvatarGrid(){
-  const grid = $("avatarGrid");
-  grid.innerHTML = "";
+  const grid = $("avatarGrid"); grid.innerHTML = "";
   AVATARS.forEach(av => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "avatar-btn" + (av === selectedAvatar ? " selected" : "");
-    btn.textContent = av;
-    btn.addEventListener("click", () => {
-      selectedAvatar = av;
-      document.querySelectorAll(".avatar-btn").forEach(b => b.classList.remove("selected"));
-      btn.classList.add("selected");
-    });
+    const btn = document.createElement("button"); btn.type="button";
+    btn.className = "avatar-btn" + (av===selectedAvatar?" selected":""); btn.textContent = av;
+    btn.addEventListener("click", () => { selectedAvatar=av; document.querySelectorAll(".avatar-btn").forEach(b=>b.classList.remove("selected")); btn.classList.add("selected"); });
     grid.appendChild(btn);
   });
 }
 buildAvatarGrid();
 
-let currentUser = null;
-let authMode = "register";
-
+let currentUser = null, authMode = "register";
 function setUserUI(user){
   currentUser = user;
   const username = user?.user_metadata?.username || user?.email?.split("@")[0] || "Player";
   const avatar = user?.user_metadata?.avatar || "🎯";
-  $("badgeAv").textContent = avatar;
-  $("badgeName").textContent = "@" + username;
-  $("userBadge").classList.remove("hide");
-  loadInventoryFromUser(user);
+  $("badgeAv").textContent = avatar; $("badgeName").textContent = "@"+username;
+  $("userBadge").classList.remove("hide"); loadInventoryFromUser(user);
 }
-
-function clearUserUI(){
-  currentUser = null;
-  $("userBadge").classList.add("hide");
-  inventory = ["pistol"];
-  equippedWeapon = "pistol";
-  totalScore = 0;
-}
-
-function showAuthMsg(text, isError = true){
-  const el = $("authMsg");
-  el.textContent = text;
-  el.className = isError ? "auth-error" : "auth-success";
-}
-
+function clearUserUI(){ currentUser=null; $("userBadge").classList.add("hide"); inventory=["pistol"]; equippedWeapon="pistol"; totalScore=0; }
+function showAuthMsg(text, isError=true){ const el=$("authMsg"); el.textContent=text; el.className=isError?"auth-error":"auth-success"; }
 function switchAuthMode(mode){
-  authMode = mode;
-  $("tabRegister").classList.toggle("active", mode === "register");
-  $("tabLogin").classList.toggle("active", mode === "login");
-  $("authSubmit").textContent = mode === "register" ? "Crea Account" : "Accedi";
-  $("username").style.display = mode === "register" ? "block" : "none";
-  $("avatarSection").style.display = mode === "register" ? "block" : "none";
+  authMode=mode;
+  $("tabRegister").classList.toggle("active", mode==="register");
+  $("tabLogin").classList.toggle("active", mode==="login");
+  $("authSubmit").textContent = mode==="register"?"Crea Account":"Accedi";
+  $("username").style.display = mode==="register"?"block":"none";
+  $("avatarSection").style.display = mode==="register"?"block":"none";
   showAuthMsg("");
 }
-
 $("tabRegister").addEventListener("click", () => switchAuthMode("register"));
 $("tabLogin").addEventListener("click", () => switchAuthMode("login"));
 
 $("authSubmit").addEventListener("click", async () => {
-  const username = $("username").value.trim();
-  const email = $("email").value.trim().toLowerCase();
-  const password = $("password").value;
-
-  $("authSubmit").disabled = true;
-  showAuthMsg("Attendi...", false);
-
+  const username=$("username").value.trim(), email=$("email").value.trim().toLowerCase(), password=$("password").value;
+  $("authSubmit").disabled=true; showAuthMsg("Attendi...", false);
   try {
-    if (authMode === "register"){
-      if (!username || username.length < 3){ showAuthMsg("Nome utente: minimo 3 caratteri"); $("authSubmit").disabled=false; return; }
-      if (!email || !email.includes("@")){ showAuthMsg("Inserisci un'email valida"); $("authSubmit").disabled=false; return; }
-      if (!password || password.length < 6){ showAuthMsg("Password: minimo 6 caratteri"); $("authSubmit").disabled=false; return; }
-
-      const { data, error } = await supabase.auth.signUp({
-        email, password,
-        options: { data: { username, avatar: selectedAvatar, inventory: ["pistol"], equippedWeapon: "pistol", totalScore: 0 } }
-      });
+    if (authMode==="register"){
+      if (!username||username.length<3){ showAuthMsg("Nome utente: minimo 3 caratteri"); $("authSubmit").disabled=false; return; }
+      if (!email||!email.includes("@")){ showAuthMsg("Inserisci un'email valida"); $("authSubmit").disabled=false; return; }
+      if (!password||password.length<6){ showAuthMsg("Password: minimo 6 caratteri"); $("authSubmit").disabled=false; return; }
+      const { data, error } = await supabase.auth.signUp({ email, password, options:{ data:{ username, avatar:selectedAvatar, inventory:["pistol"], equippedWeapon:"pistol", totalScore:0 } } });
       if (error) throw error;
-
-      if (data.user){
-        setUserUI(data.user);
-        showAuthMsg("Account creato!", false);
-        setTimeout(() => { $("auth").classList.add("hide"); $("start").classList.remove("hide"); }, 700);
-      } else {
-        showAuthMsg("Controlla la tua email per confermare l'account", false);
-      }
+      if (data.user){ setUserUI(data.user); showAuthMsg("Account creato!", false); setTimeout(()=>{ $("auth").classList.add("hide"); $("start").classList.remove("hide"); },700); }
+      else showAuthMsg("Controlla la tua email per confermare l'account", false);
     } else {
-      if (!email || !email.includes("@")){ showAuthMsg("Inserisci la tua email"); $("authSubmit").disabled=false; return; }
+      if (!email||!email.includes("@")){ showAuthMsg("Inserisci la tua email"); $("authSubmit").disabled=false; return; }
       if (!password){ showAuthMsg("Inserisci la password"); $("authSubmit").disabled=false; return; }
-
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      setUserUI(data.user);
-      showAuthMsg("Accesso effettuato!", false);
-      setTimeout(() => { $("auth").classList.add("hide"); $("start").classList.remove("hide"); }, 500);
+      setUserUI(data.user); showAuthMsg("Accesso effettuato!", false);
+      setTimeout(()=>{ $("auth").classList.add("hide"); $("start").classList.remove("hide"); },500);
     }
-  } catch (err) {
-    console.error(err);
-    let msg = err.message || "Errore di autenticazione";
-    if (msg.includes("already registered") || msg.includes("User already registered")) msg = "Email già registrata. Prova ad accedere.";
-    else if (msg.includes("Invalid login")) msg = "Email o password non validi";
-    else if (msg.includes("Email not confirmed")) msg = "Conferma prima la tua email";
+  } catch(err){
+    let msg = err.message||"Errore";
+    if (msg.includes("already registered")||msg.includes("User already registered")) msg="Email già registrata. Prova ad accedere.";
+    else if (msg.includes("Invalid login")) msg="Email o password non validi";
+    else if (msg.includes("Email not confirmed")) msg="Conferma prima la tua email";
     showAuthMsg(msg);
   }
-  $("authSubmit").disabled = false;
+  $("authSubmit").disabled=false;
 });
-
 $("logout").addEventListener("click", async () => {
-  await supabase.auth.signOut();
-  clearUserUI();
-  $("start").classList.add("hide");
-  $("auth").classList.remove("hide");
-  $("username").value = ""; $("email").value = ""; $("password").value = "";
-  showAuthMsg("");
-  switchAuthMode("login");
+  await supabase.auth.signOut(); clearUserUI();
+  $("start").classList.add("hide"); $("auth").classList.remove("hide");
+  $("username").value=""; $("email").value=""; $("password").value=""; showAuthMsg(""); switchAuthMode("login");
 });
-
 (async () => {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (session?.user){
-    setUserUI(session.user);
-    $("auth").classList.add("hide");
-    $("start").classList.remove("hide");
-  }
+  const { data:{ session } } = await supabase.auth.getSession();
+  if (session?.user){ setUserUI(session.user); $("auth").classList.add("hide"); $("start").classList.remove("hide"); }
 })();
-
-supabase.auth.onAuthStateChange((event, session) => {
-  if (session?.user) setUserUI(session.user);
-  else clearUserUI();
-});
+supabase.auth.onAuthStateChange((e,s)=>{ if(s?.user) setUserUI(s.user); else clearUserUI(); });
 
 /* ---------- AUDIO ---------- */
-let ac = null;
+let ac=null;
 function beep(f,dur,type="square",vol=.12,slide=0){
   if(!ac) return; const o=ac.createOscillator(), g=ac.createGain();
   o.type=type; o.frequency.value=f;
@@ -454,7 +288,7 @@ function beep(f,dur,type="square",vol=.12,slide=0){
   g.gain.value=vol; g.gain.exponentialRampToValueAtTime(.001, ac.currentTime+dur);
   o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+dur);
 }
-const sfx = {
+const sfx={
   shot:()=>{beep(520,.12,"sawtooth",.15,-420);beep(120,.1,"square",.12,-60);},
   hit:()=>beep(900,.08,"triangle",.14),
   down:()=>{beep(300,.25,"sawtooth",.15,-200);beep(700,.1,"triangle",.12);},
@@ -463,270 +297,374 @@ const sfx = {
   win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.2,"triangle",.15),i*140)),
   lose:()=>[300,240,180].forEach((f,i)=>setTimeout(()=>beep(f,.3,"sawtooth",.15),i*200))
 };
-const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(_){} };
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(_){}};
 
 /* ---------- DETECTION ---------- */
-let model = null, detecting = false, lastDetect = 0;
-let tracks = [];
-let nextId = 1;
-const DETECT_EVERY = 90;
-const MAX_HP = 100;
-const MAX_SHIELD = 100;
-
+let model=null, detecting=false, lastDetect=0, tracks=[], nextId=1;
+const DETECT_EVERY=90, MAX_HP=100, MAX_SHIELD=100;
 function mapBox(b){
-  const vw = video.videoWidth, vh = video.videoHeight;
-  const s = Math.max(W/vw, H/vh), ox = (W - vw*s)/2, oy = (H - vh*s)/2;
-  return { x: b[0]*s+ox, y: b[1]*s+oy, w: b[2]*s, h: b[3]*s };
+  const vw=video.videoWidth, vh=video.videoHeight;
+  const s=Math.max(W/vw,H/vh), ox=(W-vw*s)/2, oy=(H-vh*s)/2;
+  return {x:b[0]*s+ox,y:b[1]*s+oy,w:b[2]*s,h:b[3]*s};
 }
 async function detect(now){
-  if (!model || detecting || !video.videoWidth || now-lastDetect < DETECT_EVERY) return;
-  detecting = true; lastDetect = now;
-  try {
-    const preds = await model.detect(video, 10, 0.45);
-    const people = preds.filter(p => p.class === "person").map(p => mapBox(p.bbox));
-    mergeTracks(people, performance.now());
-  } catch(_){}
-  detecting = false;
+  if(!model||detecting||!video.videoWidth||now-lastDetect<DETECT_EVERY) return;
+  detecting=true; lastDetect=now;
+  try{
+    const preds=await model.detect(video,10,0.45);
+    mergeTracks(preds.filter(p=>p.class==="person").map(p=>mapBox(p.bbox)), performance.now());
+  }catch(_){}
+  detecting=false;
 }
-function mergeTracks(boxes, t){
-  const used = new Set();
-  for (const b of boxes){
-    const cx = b.x+b.w/2, cy = b.y+b.h/2;
-    let best = null, bd = 1e9;
-    for (const tr of tracks){
-      if (used.has(tr)) continue;
-      const d = Math.hypot(tr.x+tr.w/2-cx, tr.y+tr.h/2-cy);
-      if (d < bd && d < Math.max(tr.w, tr.h)*0.7) { bd = d; best = tr; }
+function mergeTracks(boxes,t){
+  const used=new Set();
+  for(const b of boxes){
+    const cx=b.x+b.w/2, cy=b.y+b.h/2;
+    let best=null, bd=1e9;
+    for(const tr of tracks){
+      if(used.has(tr)) continue;
+      const d=Math.hypot(tr.x+tr.w/2-cx, tr.y+tr.h/2-cy);
+      if(d<bd && d<Math.max(tr.w,tr.h)*0.7){ bd=d; best=tr; }
     }
-    if (best){ used.add(best);
-      best.x += (b.x-best.x)*.6; best.y += (b.y-best.y)*.6; best.w += (b.w-best.w)*.6; best.h += (b.h-best.h)*.6; best.seen = t;
-    } else {
-      tracks.push({
-        id: nextId++, ...b, seen: t, downedUntil: 0, hitT: 0,
-        hp: MAX_HP, maxHp: MAX_HP, shield: MAX_SHIELD, maxShield: MAX_SHIELD
-      });
-    }
+    if(best){ used.add(best); best.x+=(b.x-best.x)*.6; best.y+=(b.y-best.y)*.6; best.w+=(b.w-best.w)*.6; best.h+=(b.h-best.h)*.6; best.seen=t; }
+    else tracks.push({id:nextId++,...b,seen:t,downedUntil:0,hitT:0,hp:MAX_HP,maxHp:MAX_HP,shield:MAX_SHIELD,maxShield:MAX_SHIELD});
   }
-  tracks = tracks.filter(tr => t - tr.seen < (tr.downedUntil > t ? 2500 : 600));
+  tracks=tracks.filter(tr=>t-tr.seen<(tr.downedUntil>t?2500:600));
 }
 
 /* ---------- GAME ---------- */
-const GOAL = 3, TIME = 60;
-let state = "menu", ammo, maxAmmo, score, downed, shots, hits, reloadT, recoil, flash, timeLeft, lastT, floaters, particles;
-let hitMarker = 0;
-let currentDamage = 35;
-let currentPierce = 0;
+const GOAL=3, TIME=60;
+let state="menu", ammo, maxAmmo, score, downed, shots, hits, reloadT, recoil, flash, timeLeft, lastT, floaters, particles, hitMarker=0;
+let currentDamage=35, currentPierce=0;
 
 function newGame(){
-  const w = getWeapon();
-  maxAmmo = w.ammo;
-  ammo = maxAmmo;
-  currentDamage = w.damage;
-  currentPierce = w.shieldPierce || 0;
-  score = 0; downed = 0; shots = 0; hits = 0; reloadT = 0; recoil = 0; flash = 0;
-  timeLeft = TIME; floaters = []; particles = []; tracks = [];
-  state = "play";
+  const w=getWeapon();
+  maxAmmo=w.ammo; ammo=maxAmmo; currentDamage=w.damage; currentPierce=w.shieldPierce||0;
+  score=0; downed=0; shots=0; hits=0; reloadT=0; recoil=0; flash=0;
+  timeLeft=TIME; floaters=[]; particles=[]; tracks=[];
+  state="play";
 }
 function end(win){
-  state = "over"; (win ? sfx.win : sfx.lose)();
+  state="over"; (win?sfx.win:sfx.lose)();
   $("fire").classList.add("hide"); $("reload").classList.add("hide");
-  $("endTitle").textContent = win ? "VICTORY" : "TIME UP";
-  $("endTitle").style.color = win ? "#5fd0ff" : "#ff6a5f";
-  const acc = shots ? Math.round(hits/shots*100) : 0;
-  const username = currentUser?.user_metadata?.username || currentUser?.email?.split("@")[0] || "";
-  const userLine = username ? ` · <b>@${username}</b>` : "";
-
-  const unlocked = unlockCheck(score);
-  let unlockText = "";
-  if (unlocked.length){
-    unlockText = `<br><span style="color:#5fd0ff">Nuove armi sbloccate: ${unlocked.join(", ")}</span>`;
-  }
-
-  $("endStats").innerHTML = `Eliminati: <b>${downed}/${GOAL}</b> &nbsp;·&nbsp; Punti: <b>${score}</b> &nbsp;·&nbsp; Precisione: <b>${acc}%</b>${userLine}${unlockText}`;
+  $("endTitle").textContent=win?"VICTORY":"TIME UP";
+  $("endTitle").style.color=win?"#5fd0ff":"#ff6a5f";
+  const acc=shots?Math.round(hits/shots*100):0;
+  const username=currentUser?.user_metadata?.username||currentUser?.email?.split("@")[0]||"";
+  const unlocked=unlockCheck(score);
+  let unlockText=unlocked.length?`<br><span style="color:#5fd0ff">Nuove armi: ${unlocked.join(", ")}</span>`:"";
+  $("endStats").innerHTML=`Eliminati: <b>${downed}/${GOAL}</b> · Punti: <b>${score}</b> · Precisione: <b>${acc}%</b>${username?` · <b>@${username}</b>`:""}${unlockText}`;
   $("end").classList.remove("hide");
 }
 function startReload(){ if(reloadT>0||ammo===maxAmmo||state!=="play") return; reloadT=1.1; sfx.reload(); }
 function spark(x,y,col,n){ for(let i=0;i<n;i++){ const a=Math.random()*6.28,s=60+Math.random()*220; particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,life:.4+Math.random()*.3,col}); } }
 
 function fire(){
-  if (state!=="play" || reloadT>0) return;
-  if (ammo<=0){ sfx.empty(); startReload(); return; }
-  ammo--; shots++; recoil=1; flash=.08; sfx.shot(); vib(15);
+  if(state!=="play"||reloadT>0) return;
+  if(ammo<=0){ sfx.empty(); startReload(); return; }
+  ammo--; shots++; recoil=1; flash=.1; sfx.shot(); vib(18);
   const cx=W/2, cy=H/2, now=performance.now();
-  let target = null;
-  for (const t of tracks){
-    if (cx>=t.x && cx<=t.x+t.w && cy>=t.y && cy<=t.y+t.h && t.downedUntil<=now){
-      if (!target || t.w*t.h < target.w*target.h) target = t;
+  let target=null;
+  for(const t of tracks){
+    if(cx>=t.x&&cx<=t.x+t.w&&cy>=t.y&&cy<=t.y+t.h&&t.downedUntil<=now){
+      if(!target||t.w*t.h<target.w*target.h) target=t;
     }
   }
-  if (target){
-    hits++; hitMarker = .25; target.hitT = .25; sfx.hit(); spark(cx,cy,"#ffd24a",10);
-
-    let dmg = currentDamage;
-    // Shield pierce
-    let shieldDmg = dmg * (1 - currentPierce);
-    let hpDmg = dmg * currentPierce;
-
-    if (target.shield > 0){
-      const absorbed = Math.min(target.shield, shieldDmg);
-      target.shield -= absorbed;
-      shieldDmg -= absorbed;
-    }
-    // residual shield damage goes to hp
-    hpDmg += shieldDmg;
-    target.hp -= hpDmg;
-
-    if (target.hp <= 0){
-      target.hp = 0;
-      target.downedUntil = now + 4000;
-      downed++;
-      score += 100;
-      sfx.down();
-      vib(50);
-      floaters.push({x:cx,y:cy-40,t:0,txt:"+100"});
-      spark(cx,cy,"#5fd0ff",26);
-      if (downed >= GOAL) setTimeout(()=>end(true), 700);
-    } else {
-      score += 20;
-      floaters.push({x:cx,y:cy-40,t:0,txt:"+20"});
-    }
+  if(target){
+    hits++; hitMarker=.25; target.hitT=.25; sfx.hit(); spark(cx,cy,"#ffd24a",10);
+    let dmg=currentDamage;
+    let shieldDmg=dmg*(1-currentPierce), hpDmg=dmg*currentPierce;
+    if(target.shield>0){ const abs=Math.min(target.shield,shieldDmg); target.shield-=abs; shieldDmg-=abs; }
+    hpDmg+=shieldDmg; target.hp-=hpDmg;
+    if(target.hp<=0){
+      target.hp=0; target.downedUntil=now+4000; downed++; score+=100; sfx.down(); vib(50);
+      floaters.push({x:cx,y:cy-40,t:0,txt:"+100"}); spark(cx,cy,"#5fd0ff",26);
+      if(downed>=GOAL) setTimeout(()=>end(true),700);
+    } else { score+=20; floaters.push({x:cx,y:cy-40,t:0,txt:"+20"}); }
   }
-  if (ammo===0) setTimeout(startReload, 250);
+  if(ammo===0) setTimeout(startReload,250);
 }
 
 function frame(ts){
-  const dt = Math.min(.05, (ts-(lastT||ts))/1000); lastT = ts;
+  const dt=Math.min(.05,(ts-(lastT||ts))/1000); lastT=ts;
+  // smooth orientation
+  orient.beta += (orientTarget.beta - orient.beta) * 0.12;
+  orient.gamma += (orientTarget.gamma - orient.gamma) * 0.12;
+
   ctx.clearRect(0,0,W,H);
-  if (state!=="menu"){
+  if(state!=="menu"){
     detect(ts);
-    if (state==="play"){
-      timeLeft -= dt; if (timeLeft<=0){ timeLeft=0; end(false); }
-      if (reloadT>0){ reloadT-=dt; if(reloadT<=0){ ammo=maxAmmo; reloadT=0; } }
+    if(state==="play"){
+      timeLeft-=dt; if(timeLeft<=0){ timeLeft=0; end(false); }
+      if(reloadT>0){ reloadT-=dt; if(reloadT<=0){ ammo=maxAmmo; reloadT=0; } }
     }
-    recoil=Math.max(0,recoil-dt*7); flash=Math.max(0,flash-dt); hitMarker=Math.max(0,hitMarker-dt);
-    drawTracks(dt); drawFx(dt); drawGun(); drawHud();
+    recoil=Math.max(0,recoil-dt*6); flash=Math.max(0,flash-dt); hitMarker=Math.max(0,hitMarker-dt);
+    drawTracks(dt); drawFx(dt); drawGunFP(); drawHud();
   }
   requestAnimationFrame(frame);
 }
 
-function drawBar(x, y, w, h, ratio, color, bg){
-  ctx.fillStyle = bg || "rgba(0,0,0,.55)";
-  ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = color;
-  ctx.fillRect(x, y, Math.max(0, w * Math.min(1, Math.max(0, ratio))), h);
-  ctx.strokeStyle = "rgba(255,255,255,.35)";
-  ctx.lineWidth = 1;
-  ctx.strokeRect(x, y, w, h);
+function drawBar(x,y,w,h,ratio,color,bg){
+  ctx.fillStyle=bg||"rgba(0,0,0,.55)"; ctx.fillRect(x,y,w,h);
+  ctx.fillStyle=color; ctx.fillRect(x,y,Math.max(0,w*Math.min(1,Math.max(0,ratio))),h);
+  ctx.strokeStyle="rgba(255,255,255,.35)"; ctx.lineWidth=1; ctx.strokeRect(x,y,w,h);
 }
-
 function drawTracks(dt){
-  const now = performance.now(), cx=W/2, cy=H/2;
-  for (const t of tracks){
-    t.hitT = Math.max(0, (t.hitT||0)-dt);
-    const down = t.downedUntil > now;
-    const over = cx>=t.x && cx<=t.x+t.w && cy>=t.y && cy<=t.y+t.h && !down;
-    const col = down ? "#5fd0ff" : over ? "#ff3b30" : "rgba(255,255,255,.75)";
-    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = over ? 4 : 2;
-
-    if (t.hitT>0){ ctx.fillStyle="rgba(255,60,50,.28)"; ctx.fillRect(t.x,t.y,t.w,t.h); }
-    if (down){ ctx.fillStyle="rgba(40,120,255,.25)"; ctx.fillRect(t.x,t.y,t.w,t.h); }
-
-    const L = Math.min(t.w,t.h)*.2;
+  const now=performance.now(), cx=W/2, cy=H/2;
+  for(const t of tracks){
+    t.hitT=Math.max(0,(t.hitT||0)-dt);
+    const down=t.downedUntil>now, over=cx>=t.x&&cx<=t.x+t.w&&cy>=t.y&&cy<=t.y+t.h&&!down;
+    const col=down?"#5fd0ff":over?"#ff3b30":"rgba(255,255,255,.75)";
+    ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=over?4:2;
+    if(t.hitT>0){ ctx.fillStyle="rgba(255,60,50,.28)"; ctx.fillRect(t.x,t.y,t.w,t.h); }
+    if(down){ ctx.fillStyle="rgba(40,120,255,.25)"; ctx.fillRect(t.x,t.y,t.w,t.h); }
+    const L=Math.min(t.w,t.h)*.2;
     ctx.beginPath();
-    for (const [x,y,sx,sy] of [[t.x,t.y,1,1],[t.x+t.w,t.y,-1,1],[t.x,t.y+t.h,1,-1],[t.x+t.w,t.y+t.h,-1,-1]]){
+    for(const [x,y,sx,sy] of [[t.x,t.y,1,1],[t.x+t.w,t.y,-1,1],[t.x,t.y+t.h,1,-1],[t.x+t.w,t.y+t.h,-1,-1]]){
       ctx.moveTo(x+sx*L,y); ctx.lineTo(x,y); ctx.lineTo(x,y+sy*L);
     }
     ctx.stroke();
-
-    if (!down){
-      const barW = Math.max(40, Math.min(t.w * 0.85, 120));
-      const barH = 6;
-      const barX = t.x + (t.w - barW) / 2;
-      const barY = t.y - 22;
-      drawBar(barX, barY, barW, barH, t.shield / t.maxShield, "#3b82f6", "rgba(0,0,0,.5)");
-      drawBar(barX, barY + barH + 3, barW, barH, t.hp / t.maxHp, "#22c55e", "rgba(0,0,0,.5)");
+    if(!down){
+      const barW=Math.max(40,Math.min(t.w*.85,120)), barH=6, barX=t.x+(t.w-barW)/2, barY=t.y-22;
+      drawBar(barX,barY,barW,barH,t.shield/t.maxShield,"#3b82f6","rgba(0,0,0,.5)");
+      drawBar(barX,barY+barH+3,barW,barH,t.hp/t.maxHp,"#22c55e","rgba(0,0,0,.5)");
     }
-
     ctx.font="bold 12px system-ui"; ctx.textAlign="center"; ctx.fillStyle=col;
-    const label = down ? "OUT" : over ? "TARGET" : "";
-    if (label) ctx.fillText(label, t.x + t.w/2, t.y - 28);
+    if(down||over) ctx.fillText(down?"OUT":"TARGET", t.x+t.w/2, t.y-28);
     ctx.restore();
   }
 }
-
 function drawFx(dt){
-  for (const p of particles){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=300*dt; }
-  particles = particles.filter(p=>p.t<p.life);
-  for (const p of particles){ ctx.globalAlpha=1-p.t/p.life; ctx.fillStyle=p.col; ctx.fillRect(p.x,p.y,4,4); }
+  for(const p of particles){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=300*dt; }
+  particles=particles.filter(p=>p.t<p.life);
+  for(const p of particles){ ctx.globalAlpha=1-p.t/p.life; ctx.fillStyle=p.col; ctx.fillRect(p.x,p.y,4,4); }
   ctx.globalAlpha=1;
-  for (const f of floaters) f.t+=dt;
-  floaters = floaters.filter(f=>f.t<.8);
+  for(const f of floaters) f.t+=dt;
+  floaters=floaters.filter(f=>f.t<.8);
   ctx.font="bold 22px system-ui"; ctx.textAlign="center";
-  for (const f of floaters){ ctx.globalAlpha=1-f.t/.8; ctx.fillStyle="#ffe27a"; ctx.fillText(f.txt,f.x,f.y-f.t*60); }
+  for(const f of floaters){ ctx.globalAlpha=1-f.t/.8; ctx.fillStyle="#ffe27a"; ctx.fillText(f.txt,f.x,f.y-f.t*60); }
   ctx.globalAlpha=1;
 }
-function drawGun(){
-  const s=Math.min(W,H)/420, sway=Math.sin(performance.now()/650)*3*s, rc=recoil*26*s;
-  ctx.save(); ctx.translate(W*.7+sway, H-10*s+rc*.6); ctx.rotate(-recoil*.12); ctx.scale(s,s);
-  if (flash>0){
-    ctx.fillStyle="rgba(255,220,120,.95)"; ctx.shadowColor="#ffb040"; ctx.shadowBlur=30;
-    ctx.beginPath(); ctx.moveTo(-6,-250); ctx.lineTo(18,-310); ctx.lineTo(0,-280); ctx.lineTo(34,-290); ctx.lineTo(10,-250); ctx.closePath(); ctx.fill(); ctx.shadowBlur=0;
+
+/* ========== FIRST PERSON 3D-STYLE GUN ========== */
+function drawGunFP(){
+  const w = getWeapon();
+  const style = w.style || "pistol";
+
+  // Orientation influence (phone tilt)
+  const tiltX = Math.max(-25, Math.min(25, orient.gamma)) * 0.9;   // left-right
+  const tiltY = Math.max(-20, Math.min(20, (orient.beta - 45))) * 0.6; // forward lean
+
+  // Idle sway
+  const t = performance.now() / 1000;
+  const swayX = Math.sin(t * 1.4) * 4 + Math.sin(t * 2.7) * 2;
+  const swayY = Math.cos(t * 1.1) * 3;
+
+  // Recoil kick
+  const rc = recoil;
+  const kickY = rc * 38;
+  const kickRot = rc * 0.18;
+
+  const s = Math.min(W, H) / 380;
+
+  ctx.save();
+  // Position bottom-right, first person
+  ctx.translate(
+    W * 0.72 + tiltX * 1.8 + swayX,
+    H - 8 * s + kickY + tiltY * 1.2 + swayY
+  );
+  ctx.rotate(-kickRot + tiltX * 0.008);
+  ctx.scale(s, s);
+
+  // Muzzle flash
+  if (flash > 0){
+    const a = flash / 0.1;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.fillStyle = style === "laser" ? "#5fd0ff" : style === "plasma" ? "#ff6a2a" : "#ffd24a";
+    ctx.shadowColor = ctx.fillStyle;
+    ctx.shadowBlur = 40;
+    ctx.beginPath();
+    ctx.moveTo(-8, -255);
+    ctx.lineTo(22, -330);
+    ctx.lineTo(4, -290);
+    ctx.lineTo(40, -305);
+    ctx.lineTo(12, -255);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
   }
-  const g=ctx.createLinearGradient(-50,0,50,0); g.addColorStop(0,"#2a2d36"); g.addColorStop(.5,"#565b69"); g.addColorStop(1,"#1d2027");
-  ctx.fillStyle=g; ctx.strokeStyle="#0d0f14"; ctx.lineWidth=3;
-  ctx.beginPath(); ctx.moveTo(-34,-70); ctx.lineTo(-30,-250); ctx.lineTo(30,-250); ctx.lineTo(34,-70); ctx.lineTo(60,0); ctx.lineTo(-60,0); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle="#12141a"; ctx.fillRect(-9,-272,18,26); ctx.fillStyle="#ff9a3a"; ctx.fillRect(-4,-266,8,14);
-  ctx.fillStyle="#12141a"; ctx.fillRect(-26,-98,16,16); ctx.fillRect(10,-98,16,16);
+
+  // Draw different weapon shapes
+  if (style === "pistol") drawPistol();
+  else if (style === "rifle") drawRifle();
+  else if (style === "smg") drawSmg();
+  else if (style === "laser") drawLaser();
+  else if (style === "plasma") drawPlasma();
+  else drawPistol();
+
+  // Hand
+  ctx.fillStyle = "#1a1520";
+  ctx.beginPath();
+  ctx.ellipse(-8, 18, 28, 16, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#2a2230";
+  ctx.beginPath();
+  ctx.ellipse(10, 14, 18, 12, 0.15, 0, Math.PI * 2);
+  ctx.fill();
+
   ctx.restore();
 }
+
+function drawPistol(){
+  // Body
+  const g = ctx.createLinearGradient(-40,0,40,0);
+  g.addColorStop(0,"#2a2d36"); g.addColorStop(.5,"#5a6070"); g.addColorStop(1,"#1c1f28");
+  ctx.fillStyle = g; ctx.strokeStyle = "#0c0e14"; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-28,-40); ctx.lineTo(-22,-200); ctx.lineTo(18,-200); ctx.lineTo(24,-40);
+  ctx.lineTo(38,10); ctx.lineTo(-38,10); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // Slide
+  ctx.fillStyle = "#3a3f4c";
+  ctx.fillRect(-20,-195,36,55);
+  // Barrel
+  ctx.fillStyle = "#12141a";
+  ctx.fillRect(-6,-230,12,35);
+  // Sight
+  ctx.fillStyle = "#ff9a3a";
+  ctx.fillRect(-3,-218,6,10);
+  // Grip texture
+  ctx.strokeStyle = "rgba(0,0,0,.4)"; ctx.lineWidth = 1;
+  for(let i=0;i<5;i++){ ctx.beginPath(); ctx.moveTo(-22,-30+i*10); ctx.lineTo(18,-30+i*10); ctx.stroke(); }
+}
+
+function drawRifle(){
+  const g = ctx.createLinearGradient(-50,0,50,0);
+  g.addColorStop(0,"#1e222b"); g.addColorStop(.5,"#4a5160"); g.addColorStop(1,"#151820");
+  ctx.fillStyle = g; ctx.strokeStyle = "#0a0c10"; ctx.lineWidth = 3;
+  // Long body
+  ctx.beginPath();
+  ctx.moveTo(-22,-50); ctx.lineTo(-16,-280); ctx.lineTo(14,-280); ctx.lineTo(20,-50);
+  ctx.lineTo(32,5); ctx.lineTo(-32,5); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // Handguard
+  ctx.fillStyle = "#2a303c";
+  ctx.fillRect(-18,-200,32,70);
+  // Barrel long
+  ctx.fillStyle = "#0e1016";
+  ctx.fillRect(-5,-320,10,45);
+  // Scope
+  ctx.fillStyle = "#1a1e28";
+  ctx.fillRect(-12,-250,24,18);
+  ctx.strokeStyle = "#5fd0ff"; ctx.lineWidth = 2;
+  ctx.strokeRect(-10,-248,20,14);
+  // Mag
+  ctx.fillStyle = "#12151c";
+  ctx.fillRect(-10,-90,20,40);
+}
+
+function drawSmg(){
+  const g = ctx.createLinearGradient(-45,0,45,0);
+  g.addColorStop(0,"#252830"); g.addColorStop(.5,"#555c6c"); g.addColorStop(1,"#1a1d24");
+  ctx.fillStyle = g; ctx.strokeStyle = "#0c0e12"; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-30,-35); ctx.lineTo(-24,-175); ctx.lineTo(20,-175); ctx.lineTo(26,-35);
+  ctx.lineTo(40,12); ctx.lineTo(-40,12); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // Compact barrel
+  ctx.fillStyle = "#10131a";
+  ctx.fillRect(-7,-210,14,40);
+  // Stock folded look
+  ctx.fillStyle = "#2a2e38";
+  ctx.fillRect(18,-60,22,50);
+  // Vent holes
+  ctx.fillStyle = "rgba(0,0,0,.5)";
+  for(let i=0;i<4;i++) ctx.fillRect(-16,-160+i*18,28,4);
+}
+
+function drawLaser(){
+  const g = ctx.createLinearGradient(-40,0,40,0);
+  g.addColorStop(0,"#0a1628"); g.addColorStop(.5,"#1a3a5c"); g.addColorStop(1,"#081220");
+  ctx.fillStyle = g; ctx.strokeStyle = "#0a2038"; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-26,-45); ctx.lineTo(-18,-220); ctx.lineTo(16,-220); ctx.lineTo(24,-45);
+  ctx.lineTo(36,8); ctx.lineTo(-36,8); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // Glowing core
+  ctx.fillStyle = "#5fd0ff";
+  ctx.shadowColor = "#5fd0ff"; ctx.shadowBlur = 15;
+  ctx.fillRect(-5,-235,10,25);
+  ctx.shadowBlur = 0;
+  // Energy rings
+  ctx.strokeStyle = "#5fd0ff"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0,-180,14,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0,-140,11,0,Math.PI*2); ctx.stroke();
+}
+
+function drawPlasma(){
+  const g = ctx.createLinearGradient(-45,0,45,0);
+  g.addColorStop(0,"#2a1208"); g.addColorStop(.5,"#6a3018"); g.addColorStop(1,"#1a0c06");
+  ctx.fillStyle = g; ctx.strokeStyle = "#1a0804"; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-30,-50); ctx.lineTo(-20,-240); ctx.lineTo(18,-240); ctx.lineTo(28,-50);
+  ctx.lineTo(42,10); ctx.lineTo(-42,10); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // Plasma chamber
+  ctx.fillStyle = "#ff6a2a";
+  ctx.shadowColor = "#ff6a2a"; ctx.shadowBlur = 20;
+  ctx.beginPath(); ctx.arc(0,-160,16,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+  // Barrel vents
+  ctx.fillStyle = "#0e0806";
+  ctx.fillRect(-6,-270,12,35);
+  ctx.fillStyle = "rgba(255,100,40,.6)";
+  for(let i=0;i<3;i++) ctx.fillRect(-14,-210+i*20,28,6);
+}
+
 function drawHud(){
-  const m=18;
-  const w = getWeapon();
+  const m=18, w=getWeapon();
   ctx.shadowColor="#000"; ctx.shadowBlur=6; ctx.fillStyle="#fff";
   ctx.textAlign="center"; ctx.font="bold 26px system-ui"; ctx.fillText(String(Math.ceil(timeLeft)), W/2, 36);
   ctx.font="bold 13px system-ui"; ctx.fillText(`ELIMINATI ${downed}/${GOAL} · ${score} PT`, W/2, 56);
-  ctx.textAlign="right"; ctx.font="bold 26px system-ui"; ctx.fillText(reloadT>0 ? "RICARICA…" : `${ammo} / ${maxAmmo}`, W-m, 36);
-  ctx.font="bold 12px system-ui"; ctx.fillText(w.icon + " " + w.name, W-m, 56);
-  if (!model){ ctx.textAlign="left"; ctx.font="bold 13px system-ui"; ctx.fillText("Carico il rilevamento persone…", m, 30); }
+  ctx.textAlign="right"; ctx.font="bold 26px system-ui"; ctx.fillText(reloadT>0?"RICARICA…":`${ammo} / ${maxAmmo}`, W-m, 36);
+  ctx.font="bold 12px system-ui"; ctx.fillText(w.icon+" "+w.name, W-m, 56);
+  if(!model){ ctx.textAlign="left"; ctx.font="bold 13px system-ui"; ctx.fillText("Carico il rilevamento persone…", m, 30); }
   ctx.shadowBlur=0;
-  ctx.strokeStyle = hitMarker>0 ? "#ff3b30" : "rgba(255,255,255,.9)"; ctx.lineWidth=2;
+  ctx.strokeStyle=hitMarker>0?"#ff3b30":"rgba(255,255,255,.9)"; ctx.lineWidth=2;
   ctx.beginPath(); ctx.arc(W/2,H/2,16,0,7);
   ctx.moveTo(W/2-26,H/2); ctx.lineTo(W/2-8,H/2); ctx.moveTo(W/2+8,H/2); ctx.lineTo(W/2+26,H/2);
   ctx.moveTo(W/2,H/2-26); ctx.lineTo(W/2,H/2-8); ctx.moveTo(W/2,H/2+8); ctx.lineTo(W/2,H/2+26); ctx.stroke();
 }
 
 async function startCamera(){
-  try {
-    const s = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ideal:"environment"}, width:{ideal:1280}, height:{ideal:720} }, audio:false });
-    video.srcObject = s; await video.play(); return true;
-  } catch(_){ return false; }
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
+    video.srcObject=s; await video.play(); return true;
+  }catch(_){ return false; }
 }
 async function loadModel(){
-  try {
-    if (!window.cocoSsd) return false;
-    await tf.ready();
-    model = await cocoSsd.load({ base:"lite_mobilenet_v2" });
-    return true;
-  } catch(_){ return false; }
+  try{ if(!window.cocoSsd) return false; await tf.ready(); model=await cocoSsd.load({base:"lite_mobilenet_v2"}); return true; }catch(_){ return false; }
 }
 async function boot(){
-  $("go").disabled = true; $("note").textContent = "Avvio camera e rilevamento persone…";
-  try { ac = ac || new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); } catch(_){}
-  const cam = await startCamera();
-  if (!cam){ $("note").textContent = "Camera non disponibile: apri la pagina in HTTPS e consenti l'accesso alla fotocamera."; $("go").disabled=false; return; }
-  try { await document.documentElement.requestFullscreen(); screen.orientation?.lock?.("landscape").catch(()=>{}); } catch(_){}
-  const ok = await loadModel();
-  if (!ok){ $("note").textContent = "Impossibile caricare il modello di rilevamento (serve connessione internet)."; $("go").disabled=false; return; }
+  $("go").disabled=true; $("note").textContent="Avvio camera e rilevamento persone…";
+  try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); }catch(_){}
+  await requestOrient();
+  const cam=await startCamera();
+  if(!cam){ $("note").textContent="Camera non disponibile: apri in HTTPS e consenti la fotocamera."; $("go").disabled=false; return; }
+  try{ await document.documentElement.requestFullscreen(); screen.orientation?.lock?.("landscape").catch(()=>{}); }catch(_){}
+  const ok=await loadModel();
+  if(!ok){ $("note").textContent="Impossibile caricare il modello (serve internet)."; $("go").disabled=false; return; }
   $("start").classList.add("hide"); $("end").classList.add("hide"); $("inventory").classList.add("hide");
   $("fire").classList.remove("hide"); $("reload").classList.remove("hide");
   $("go").disabled=false; newGame();
 }
 $("go").addEventListener("click", boot);
-$("again").addEventListener("click", () => { $("end").classList.add("hide"); $("fire").classList.remove("hide"); $("reload").classList.remove("hide"); newGame(); });
-const press = (id,fn) => $(id).addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); fn(); });
-press("fire", fire); press("reload", startReload);
-addEventListener("keydown", e => { if(e.code==="Space"){ e.preventDefault(); fire(); } if(e.code==="KeyR") startReload(); });
-document.addEventListener("touchmove", e => e.preventDefault(), { passive:false });
+$("again").addEventListener("click", ()=>{ $("end").classList.add("hide"); $("fire").classList.remove("hide"); $("reload").classList.remove("hide"); newGame(); });
+const press=(id,fn)=>$(id).addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();fn();});
+press("fire",fire); press("reload",startReload);
+addEventListener("keydown",e=>{ if(e.code==="Space"){e.preventDefault();fire();} if(e.code==="KeyR") startReload(); });
+document.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
 requestAnimationFrame(frame);
 })();
 </script>
