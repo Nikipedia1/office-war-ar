@@ -23,7 +23,7 @@ function loadInventoryFromUser(user){const meta=user?.user_metadata||{};inventor
 async function saveInventory(){if(!currentUser)return;try{await supabase.auth.updateUser({data:{inventory,equippedWeapon,totalScore}});}catch(e){}}
 function unlockCheck(scoreGained){totalScore+=scoreGained;let unlocked=[];Object.values(WEAPONS).forEach(w=>{if(totalScore>=w.unlockScore&&!inventory.includes(w.id)){inventory.push(w.id);unlocked.push(w.name);}});saveInventory();return unlocked;}
 function updateEquippedInfo(){const w=getWeapon();$("equippedInfo").innerHTML=`Arma: ${w.icon} ${w.name} · Danno ${w.damage} · <span style="color:${w.ammoColor}">${w.ammoLabel}</span>`;}
-function renderInventory(){const list=$("invList");list.innerHTML="";Object.values(WEAPONS).forEach(w=>{const owned=inventory.includes(w.id),equipped=equippedWeapon===w.id;const div=document.createElement("div");div.className="inv-item"+(equipped?" equipped":"")+(!owned?" inv-locked":"");div.innerHTML=`<div class="icon">${w.icon}</div><div class="info"><div class="name">${w.name}${equipped?" ✓":""}</div><div class="stats">Danno ${w.damage} · Munizioni ${w.ammo}</div><div class="stats" style="color:${w.ammoColor}">Munizione: <b>${w.ammoLabel}</b></div><div class="stats">${owned?w.desc:"Sblocca a "+w.unlockScore+" punti"}</div></div><button>${!owned?"🔒":equipped?"Equipaggiata":"Equipaggia"}</button>`;const btn=div.querySelector("button");if(owned&&!equipped)btn.addEventListener("click",()=>{equippedWeapon=w.id;saveInventory();updateEquippedInfo();applyGunStyle();renderInventory();});list.appendChild(div);});}
+function renderInventory(){const list=$("invList");list.innerHTML="";Object.values(WEAPONS).forEach(w=>{const owned=inventory.includes(w.id),equipped=equippedWeapon===w.id;const div=document.createElement("div");div.className="inv-item"+(equipped?" equipped":"")+(!owned?" inv-locked":"");div.innerHTML=`<div class="icon">${w.icon}</div><div class="info"><div class="name">${w.name}${equipped?" ✓":""}</div><div class="stats">Danno ${w.damage} · Munizioni ${w.ammo}</div><div class="stats" style="color:${w.ammoColor}">Munizione: <b>${w.ammoLabel}</b></div><div class="stats">${owned?w.desc:"Sblocca a "+w.unlockScore+" punti"}</div></div><button type="button">${!owned?"🔒":equipped?"Equipaggiata":"Equipaggia"}</button>`;const btn=div.querySelector("button");if(owned&&!equipped)btn.addEventListener("click",()=>{equippedWeapon=w.id;saveInventory();updateEquippedInfo();applyGunStyle();renderInventory();});list.appendChild(div);});}
 $("openInv").addEventListener("click",()=>{renderInventory();$("start").classList.add("hide");$("inventory").classList.remove("hide");});
 $("endToInv").addEventListener("click",()=>{renderInventory();$("end").classList.add("hide");$("inventory").classList.remove("hide");});
 $("closeInv").addEventListener("click",()=>{$("inventory").classList.add("hide");$("start").classList.remove("hide");});
@@ -38,9 +38,47 @@ function setUserUI(user){currentUser=user;const username=user?.user_metadata?.us
 function clearUserUI(){currentUser=null;$("userBadge").classList.add("hide");inventory=["pistol"];equippedWeapon="pistol";totalScore=0;}
 function showAuthMsg(text,isError=true){const el=$("authMsg");el.textContent=text;el.className=isError?"auth-error":"auth-success";}
 function switchAuthMode(mode){authMode=mode;$("tabRegister").classList.toggle("active",mode==="register");$("tabLogin").classList.toggle("active",mode==="login");$("authSubmit").textContent=mode==="register"?"Crea Account":"Accedi";$("username").style.display=mode==="register"?"block":"none";$("avatarSection").style.display=mode==="register"?"block":"none";showAuthMsg("");}
-$("tabRegister").addEventListener("click",()=>switchAuthMode("register"));
-$("tabLogin").addEventListener("click",()=>switchAuthMode("login"));
-$("authSubmit").addEventListener("click",async()=>{const username=$("username").value.trim(),email=$("email").value.trim().toLowerCase(),password=$("password").value;$("authSubmit").disabled=true;showAuthMsg("Attendi...",false);try{if(authMode==="register"){if(!username||username.length<3){showAuthMsg("Nome utente: min 3");$("authSubmit").disabled=false;return;}if(!email||!email.includes("@")){showAuthMsg("Email non valida");$("authSubmit").disabled=false;return;}if(!password||password.length<6){showAuthMsg("Password: min 6");$("authSubmit").disabled=false;return;}const {data,error}=await supabase.auth.signUp({email,password,options:{data:{username,avatar:selectedAvatar,inventory:["pistol"],equippedWeapon:"pistol",totalScore:0}}});if(error)throw error;if(data.user){setUserUI(data.user);showAuthMsg("Account creato!",false);setTimeout(()=>{$("auth").classList.add("hide");$("start").classList.remove("hide");},700);}else showAuthMsg("Controlla email",false);}else{if(!email||!email.includes("@")){showAuthMsg("Inserisci email");$("authSubmit").disabled=false;return;}if(!password){showAuthMsg("Inserisci password");$("authSubmit").disabled=false;return;}const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;setUserUI(data.user);showAuthMsg("Accesso ok!",false);setTimeout(()=>{$("auth").classList.add("hide");$("start").classList.remove("hide");},500);}}catch(err){let msg=err.message||"Errore";if(msg.includes("already registered")||msg.includes("User already registered"))msg="Email già registrata";else if(msg.includes("Invalid login"))msg="Email o password non validi";else if(msg.includes("Email not confirmed"))msg="Conferma prima la email";showAuthMsg(msg);}$("authSubmit").disabled=false;});
+
+const bindTap=(el,fn)=>{
+  let last=0;
+  const run=e=>{const now=Date.now();if(now-last<400)return;last=now;fn(e);};
+  el.addEventListener("pointerup",e=>{e.preventDefault();run(e);});
+  el.addEventListener("click",run);
+};
+bindTap($("tabRegister"),()=>switchAuthMode("register"));
+bindTap($("tabLogin"),()=>switchAuthMode("login"));
+
+async function doAuth(){
+  const username=$("username").value.trim(),email=$("email").value.trim().toLowerCase(),password=$("password").value;
+  $("authSubmit").disabled=true;showAuthMsg("Attendi...",false);
+  try{
+    if(authMode==="register"){
+      if(!username||username.length<3){showAuthMsg("Nome utente: min 3");$("authSubmit").disabled=false;return;}
+      if(!email||!email.includes("@")){showAuthMsg("Email non valida");$("authSubmit").disabled=false;return;}
+      if(!password||password.length<6){showAuthMsg("Password: min 6");$("authSubmit").disabled=false;return;}
+      const {data,error}=await supabase.auth.signUp({email,password,options:{data:{username,avatar:selectedAvatar,inventory:["pistol"],equippedWeapon:"pistol",totalScore:0}}});
+      if(error)throw error;
+      if(data.user){setUserUI(data.user);showAuthMsg("Account creato!",false);setTimeout(()=>{$("auth").classList.add("hide");$("start").classList.remove("hide");},700);}
+      else showAuthMsg("Controlla email",false);
+    } else {
+      if(!email||!email.includes("@")){showAuthMsg("Inserisci email");$("authSubmit").disabled=false;return;}
+      if(!password){showAuthMsg("Inserisci password");$("authSubmit").disabled=false;return;}
+      const {data,error}=await supabase.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      setUserUI(data.user);showAuthMsg("Accesso ok!",false);
+      setTimeout(()=>{$("auth").classList.add("hide");$("start").classList.remove("hide");},500);
+    }
+  }catch(err){
+    let msg=err.message||"Errore";
+    if(msg.includes("already registered")||msg.includes("User already registered"))msg="Email già registrata";
+    else if(msg.includes("Invalid login"))msg="Email o password non validi";
+    else if(msg.includes("Email not confirmed"))msg="Conferma prima la email";
+    showAuthMsg(msg);
+  }
+  $("authSubmit").disabled=false;
+}
+bindTap($("authSubmit"),()=>{if(!$("authSubmit").disabled)doAuth();});
+
 $("logout").addEventListener("click",async()=>{await supabase.auth.signOut();clearUserUI();$("start").classList.add("hide");$("auth").classList.remove("hide");$("username").value="";$("email").value="";$("password").value="";showAuthMsg("");switchAuthMode("login");});
 (async()=>{const {data:{session}}=await supabase.auth.getSession();if(session?.user){setUserUI(session.user);$("auth").classList.add("hide");$("start").classList.remove("hide");}})();
 supabase.auth.onAuthStateChange((e,s)=>{if(s?.user)setUserUI(s.user);else clearUserUI();});
@@ -82,7 +120,6 @@ function fire(){
   if(ammo===0)setTimeout(startReload,250);
 }
 
-/* 3D GUN Three.js */
 let R3=null,scene3,cam3,gunG,slideG,flashMesh,flashLight,bullets3=[],metalMat,darkMat;
 function init3D(){
   if(R3||!window.THREE)return;
@@ -187,6 +224,6 @@ $("again").addEventListener("click",()=>{$("end").classList.add("hide");$("fire"
 const press=(id,fn)=>$(id).addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();fn();});
 press("fire",fire);press("reload",startReload);
 addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();fire();}if(e.code==="KeyR")startReload();});
-document.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+document.addEventListener("touchmove",e=>{if(state==="play")e.preventDefault();},{passive:false});
 requestAnimationFrame(frame);
 })();
